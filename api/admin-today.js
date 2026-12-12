@@ -37,7 +37,7 @@ export default async function handler(req, res) {
         .then((r) => (r.data.values || []).slice(1)).catch(() => []),
       readBriefSpecs().catch(() => new Map()),
     ]);
-    bench = b.rows; pingRows = p; specs = s;
+    bench = b.rows; pingRows = p; specs = s; var dupCount = (b.duplicates || []).length;
   } catch (err) {
     return res.status(502).json({ error: 'sheet read failed: ' + err.message });
   }
@@ -108,5 +108,5 @@ export default async function handler(req, res) {
     .sort((a, b) => b.firedAt - a.firedAt).slice(0, 5)
     .map((b) => ({ ...b, title: briefTitle(b.id), firedAt: new Date(b.firedAt).toISOString(), waiting: b.sent - b.yes - b.no }));
 
-  return res.status(200).json({ ok: true, interested, hot, openNow, briefs });
+  return res.status(200).json({ ok: true, interested, hot, openNow, briefs, duplicates: dupCount });
 }

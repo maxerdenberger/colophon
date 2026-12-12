@@ -34,7 +34,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { rows } = await readBench({ force: true });
+    const { allRows: rows } = await readBench({ force: true });
     const onlyBench = String((req.query && req.query.onlyBench) || '') === '1';
 
     // Group by lowercased email

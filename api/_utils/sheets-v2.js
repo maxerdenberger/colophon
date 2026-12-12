@@ -252,7 +252,7 @@ export async function readBench({ force = false } = {}) {
       valueProp:    pick(r, 'valueProp'),
       partners:     pick(r, 'partners'),
       status,             // canonical: new | bench | rejected | paused
-      statusRaw,          // whatever's actually in the cell, for debugging
+      statusRaw: String(statusRaw || '').trim().toLowerCase(),          // whatever's actually in the cell, for debugging
       lastUpdatedTs,
       createdAtTs,
       confirmed:    pick(r, 'confirmed').toLowerCase() === 'yes',
@@ -260,10 +260,47 @@ export async function readBench({ force = false } = {}) {
     });
   }
 
-  _benchCache.rows = rows;
+  const { primaries, duplicates } = dedupeRows(rows);
+  _benchCache.rows = primaries;        // one row per person (what everything should list)
+  _benchCache.allRows = rows;          // every row, for audits and merges
+  _benchCache.duplicates = duplicates; // [{ email, keep, stale: [...] }]
   _benchCache.headerMap = headerMap;
   _benchCache.ts = now;
   return _benchCache;
+}
+
+// ── One row per person ─────────────────────────────────────────────────────
+// People sometimes have more than one row (re-applied, re-submitted). The
+// primary row is the one that matters: on the bench beats paused beats new
+// beats rejected; then most recently updated; then newest row. Rows already
+// marked 'duplicate' never win and are never written to.
+const STATUS_RANK = { bench: 0, paused: 1, new: 2, rejected: 3 };
+export function rankRows(a, b) {
+  const ad = a.statusRaw === 'duplicate', bd = b.statusRaw === 'duplicate';
+  if (ad !== bd) return ad ? 1 : -1;
+  const ar = STATUS_RANK[a.status] ?? 9, br = STATUS_RANK[b.status] ?? 9;
+  if (ar !== br) return ar - br;
+  if ((b.lastUpdatedTs || 0) !== (a.lastUpdatedTs || 0)) return (b.lastUpdatedTs || 0) - (a.lastUpdatedTs || 0);
+  if ((b.createdAtTs || 0) !== (a.createdAtTs || 0)) return (b.createdAtTs || 0) - (a.createdAtTs || 0);
+  return b.rowNumber - a.rowNumber;
+}
+export function dedupeRows(rows) {
+  const groups = new Map();
+  const primaries = [];
+  for (const r of rows) {
+    if (!r.email) { primaries.push(r); continue; }
+    if (!groups.has(r.email)) groups.set(r.email, []);
+    groups.get(r.email).push(r);
+  }
+  const duplicates = [];
+  for (const [email, g] of groups) {
+    const sorted = [...g].sort(rankRows);
+    primaries.push(sorted[0]);
+    const stale = sorted.slice(1).filter((r) => r.statusRaw !== 'duplicate');
+    if (stale.length) duplicates.push({ email, keep: sorted[0], stale });
+  }
+  primaries.sort((a, b) => a.rowNumber - b.rowNumber);
+  return { primaries, duplicates };
 }
 
 // Look up all rows whose email matches (case-insensitive). Returns an array
@@ -272,14 +309,14 @@ export async function readBench({ force = false } = {}) {
 export async function findRowsByEmail(email) {
   const target = String(email || '').trim().toLowerCase();
   if (!target.includes('@')) return [];
-  const { rows } = await readBench();
-  return rows.filter((r) => r.email === target).map((r) => ({
+  const { allRows } = await readBench();
+  return allRows.filter((r) => r.email === target && r.statusRaw !== 'duplicate').map((r) => ({
     rowNumber: r.rowNumber,
     status: r.status,
   }));
 }
 
-// Flip status on every row matching the given email. Also stamps the
+// Flip status on the person's primary row (merged duplicates are left alone). Also stamps the
 // Last Updated column (if present). One batchUpdate call across all
 // matches. Returns { rowsTouched, rowNumbers, newStatus }.
 export async function setStatusByEmail(email, newStatus) {

@@ -149,6 +149,14 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: `sheet read failed: ${err.message}` });
   }
 
+  // One email per person, even if they have more than one row.
+  {
+    const seen = new Set();
+    approvedRows = approvedRows
+      .sort((a, b) => (b.lastUpdate || 0) - (a.lastUpdate || 0))
+      .filter((r) => { const k = r.email.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+  }
+
   // Drop the operator's own email so we don't ping ourselves on every run.
   const operatorEmails = new Set(
     (process.env.OPERATOR_EMAIL || 'merdenberger@gmail.com')

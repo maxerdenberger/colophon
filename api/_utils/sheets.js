@@ -43,13 +43,25 @@ export async function findBenchRowByEmail(email) {
     range: RANGE_ALL,
   });
   const rows = res.data.values || [];
+  // A person can have several rows; write to the one that matters:
+  // never a merged 'duplicate', then bench > paused > new > rejected,
+  // then most recently updated, then newest row.
+  const rank = (st) => {
+    const v = String(st || '').trim().toLowerCase();
+    if (v === 'duplicate') return 9;
+    if (['bench', 'approved', 'active'].includes(v)) return 0;
+    if (v === 'paused') return 1;
+    if (['', 'new', 'pending'].includes(v)) return 2;
+    return 3;
+  };
+  let best = null;
   for (let i = 1; i < rows.length; i++) {
     const cell = (rows[i][2] || '').trim().toLowerCase();
-    if (cell === target) {
-      return { rowNumber: i + 1, row: rows[i] };
-    }
+    if (cell !== target) continue;
+    const cand = { rowNumber: i + 1, row: rows[i], r: rank(rows[i][18]), t: Date.parse(rows[i][19] || '') || 0 };
+    if (!best || cand.r < best.r || (cand.r === best.r && (cand.t > best.t || (cand.t === best.t && cand.rowNumber > best.rowNumber)))) best = cand;
   }
-  return null;
+  return best ? { rowNumber: best.rowNumber, row: best.row } : null;
 }
 
 // Map the form's UI strings → values that the existing CSV parser will read
@@ -202,7 +214,8 @@ export async function updateBenchStatusByEmail(email, newStatus) {
   const now = new Date().toISOString();
   for (let i = 1; i < rows.length; i++) {
     const cell = String(rows[i][2] || '').trim().toLowerCase();
-    if (cell === target) matched.push(i + 1);
+    // merged duplicates stay merged
+    if (cell === target && String(rows[i][18] || '').trim().toLowerCase() !== 'duplicate') matched.push(i + 1);
   }
   if (!matched.length) return { updated: 0, rowsTouched: 0, rowNumber: null };
 

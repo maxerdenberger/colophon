@@ -5930,6 +5930,70 @@ class AdminGuard extends React.Component {
   }
 }
 
+// Duplicate rows: shows only when someone has more than one row on the Sheet.
+function DuplicatesCard({ secret, count }) {
+  const [d, setD] = React.useState(null);
+  const [extra, setExtra] = React.useState({});
+  const [state, setState] = React.useState('idle'); // idle | loading | review | merging | done
+  const [msg, setMsg] = React.useState('');
+  const post = (body) => fetch('/api/merge-duplicates', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` }, body: JSON.stringify(body),
+  }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'failed'); return j; });
+
+  const review = async () => { setState('loading'); setMsg(''); try { setD(await post({ dryRun: true })); setState('review'); } catch (e) { setMsg(e.message); setState('idle'); } };
+  const merge = async () => {
+    const alsoRows = Object.keys(extra).filter((k) => extra[k]).map(Number);
+    const n = d.rowsToHide + alsoRows.length;
+    if (!window.confirm(`Hide ${n} duplicate row${n === 1 ? '' : 's'}? Each person keeps one row. Reversible on the Sheet.`)) return;
+    setState('merging');
+    try { const j = await post({ dryRun: false, alsoRows }); setMsg(`✓ hid ${j.hidden} duplicate rows. Refresh to see the clean lists.`); setState('done'); }
+    catch (e) { setMsg(e.message); setState('review'); }
+  };
+  if (!count && state === 'idle') return null;
+
+  const sm = { fontFamily: GM, fontSize: 11 };
+  return (
+    <div style={{ margin: '0 0 28px', padding: '12px 14px', border: '1px solid rgba(200,124,24,0.35)', background: 'rgba(200,124,24,0.05)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <span style={{ ...sm, color: '#8a5410' }}>{count} {count === 1 ? 'person has' : 'people have'} more than one row on the bench sheet</span>
+        {state === 'idle' && <button onClick={review} style={{ ...sm, background: 'none', border: '1px solid #8a5410', color: '#8a5410', padding: '5px 10px', cursor: 'pointer' }}>review</button>}
+        {state === 'loading' && <span style={{ ...sm, color: C.soft }}>checking…</span>}
+      </div>
+      {(state === 'review' || state === 'merging') && d && (
+        <div style={{ marginTop: 12 }}>
+          {d.groups.map((g) => (
+            <div key={g.email} style={{ ...sm, padding: '6px 0', borderTop: `1px solid ${C.rule}`, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <span style={{ fontFamily: GS, fontWeight: 600, fontSize: 12, minWidth: 160 }}>{g.keep.name || g.email}</span>
+              <span style={{ color: '#3F7F4A' }}>keep row {g.keep.row} ({g.keep.status}{g.keep.lastUpdated ? `, ${g.keep.lastUpdated}` : ''})</span>
+              <span style={{ color: C.soft }}>hide {g.stale.map((x) => `row ${x.row} (${x.status || 'new'})`).join(', ')}</span>
+            </div>
+          ))}
+          {d.sameName.length > 0 && (
+            <>
+              <p style={{ ...sm, color: C.soft, margin: '12px 0 4px' }}>same name, different email. Tick any row to hide:</p>
+              {d.sameName.map((g) => (
+                <div key={g.name} style={{ ...sm, padding: '6px 0', borderTop: `1px solid ${C.rule}` }}>
+                  <span style={{ fontFamily: GS, fontWeight: 600, fontSize: 12, marginRight: 10 }}>{g.name}</span>
+                  {g.rows.map((r) => (
+                    <label key={r.row} style={{ marginRight: 14, cursor: 'pointer' }}>
+                      <input type="checkbox" checked={!!extra[r.row]} onChange={(e) => setExtra({ ...extra, [r.row]: e.target.checked })} style={{ marginRight: 4 }} />
+                      {r.email} <span style={{ color: C.soft }}>({r.status}, row {r.row})</span>
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </>
+          )}
+          <button onClick={merge} disabled={state === 'merging'} style={{ ...sm, marginTop: 12, background: C.ink, color: C.cream, border: 'none', padding: '9px 14px', cursor: 'pointer' }}>
+            {state === 'merging' ? 'merging…' : `merge ${d.rowsToHide + Object.values(extra).filter(Boolean).length} rows →`}
+          </button>
+        </div>
+      )}
+      {msg && <p style={{ ...sm, margin: '10px 0 0', color: state === 'done' ? '#3F7F4A' : '#c0392b' }}>{msg}</p>}
+    </div>
+  );
+}
+
 // ── Today: what's hot ───────────────────────────────────────────────────────
 // One call to /api/admin-today: who said yes to a brief, open + reliable
 // talent, recent briefs. Plus the applicant queue count from /api/queue.
@@ -5978,6 +6042,8 @@ function TodayPanel({ secret, onCompose }) {
       </div>
 
       {err && <p style={{ fontFamily: GM, fontSize: 11, color: '#c0392b' }}>{err}</p>}
+
+      {d && d.duplicates > 0 && <DuplicatesCard secret={secret} count={d.duplicates} />}
 
       {d && d.interested.length > 0 && (
         <div style={{ marginBottom: 28 }}>
