@@ -12,7 +12,7 @@
 // admin UI can filter ("show me everyone who was both a referral target
 // AND a buyer", etc.). firstSeen/lastSeen reflect earliest/latest signal.
 //
-// Auth: ADMIN_KEY → ADMIN_SECRET → '590Rossmore'
+// Auth: ADMIN_KEY → ADMIN_SECRET (no fallback; unset = locked)
 
 import Stripe from 'stripe';
 import { google } from 'googleapis';
@@ -147,7 +147,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'method not allowed' });
   }
   const auth = req.headers.authorization || '';
-  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || '590Rossmore';
+  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
   if (auth !== `Bearer ${adminKey}`) {
     return res.status(401).json({ error: 'unauthorized' });
   }

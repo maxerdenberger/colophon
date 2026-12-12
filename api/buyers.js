@@ -5,7 +5,7 @@
 // own self-tests excluded. Groups by email + returns a single row per
 // buyer with their products, spend, and most recent purchase.
 //
-// Auth: ADMIN_KEY → ADMIN_SECRET → '590Rossmore'
+// Auth: ADMIN_KEY → ADMIN_SECRET (no fallback; unset = locked)
 //
 // Query:
 //   ?days=180         (default 365 — long window for "lifetime" feel)
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   }
 
   const auth = req.headers.authorization || '';
-  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || '590Rossmore';
+  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
   if (auth !== `Bearer ${adminKey}`) {
     return res.status(401).json({ error: 'unauthorized' });
   }

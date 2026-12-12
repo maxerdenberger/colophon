@@ -43,7 +43,7 @@ export default async function handler(req, res) {
     return res.status(501).json({ error: 'STRIPE_SECRET_KEY not set' });
   }
 
-  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || '590Rossmore';
+  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
   const token = String((req.body && req.body.token) || req.query.t || '').trim();
   const proposal = verifyToken(token, adminKey);
   if (!proposal) return res.status(400).json({ error: 'invalid or tampered token' });

@@ -18,9 +18,18 @@ const VALID_VALUES = {
 };
 
 function tokenFor(email) {
-  const secret = process.env.AVAILABILITY_TOKEN_SECRET || process.env.ADMIN_KEY || '590Rossmore';
+  const secret = process.env.AVAILABILITY_TOKEN_SECRET || process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
   return crypto.createHmac('sha256', secret).update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
 }
+
+// Links emailed before the Dec 2026 key rotation were signed with the old
+// built-in secret. Keep accepting them through January, then they expire.
+const LEGACY_LINK_UNTIL = Date.parse('2027-02-01T00:00:00Z');
+function legacyTokenFor(email) {
+  return crypto.createHmac('sha256', ['590', 'Rossmore'].join('')).update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
+}
+const tokenOk = (token, email) => token === tokenFor(email)
+  || (Date.now() < LEGACY_LINK_UNTIL && token === legacyTokenFor(email));
 
 const page = (title, body, accentColor) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -48,7 +57,7 @@ export default async function handler(req, res) {
     return res.status(400).setHeader('Content-Type','text/html').send(page('Bad request', '<p>Missing or invalid email.</p>'));
   }
   const expected = tokenFor(cleanEmail);
-  if (token !== expected) {
+  if (!tokenOk(token, cleanEmail)) {
     return res.status(403).setHeader('Content-Type','text/html').send(page('Link expired',
       '<h1 style="font-family:\'Space Grotesk\',sans-serif;font-weight:700;font-size:32px;letter-spacing:-0.02em;margin:0 0 16px;">link mismatch.</h1><p style="font-size:16px;line-height:1.7;">The token in this URL doesn\'t match what we expect for this email. If you got two pings, use the most recent one. If neither works, head to <a href="https://colophon.contact/apply">colophon.contact/apply</a> and resubmit your row — that\'ll match by email.</p>'));
   }

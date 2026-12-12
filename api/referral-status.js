@@ -14,7 +14,7 @@
 //   - 'skipped'     — contact wasn't an email (linkedin / handle / blank)
 //   - 'unknown'     — older row, no notes captured
 //
-// Auth: ADMIN_KEY → ADMIN_SECRET → '590Rossmore'
+// Auth: ADMIN_KEY → ADMIN_SECRET (no fallback; unset = locked)
 
 import { google } from 'googleapis';
 
@@ -41,7 +41,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'method not allowed' });
   }
   const auth = req.headers.authorization || '';
-  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || '590Rossmore';
+  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
   if (auth !== `Bearer ${adminKey}`) {
     return res.status(401).json({ error: 'unauthorized' });
   }

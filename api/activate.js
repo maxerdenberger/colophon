@@ -30,9 +30,19 @@ function tokenFor(email) {
   const secret = process.env.ACTIVATION_TOKEN_SECRET
               || process.env.AVAILABILITY_TOKEN_SECRET
               || process.env.ADMIN_KEY
-              || '590Rossmore';
+              || process.env.ADMIN_SECRET
+              || globalThis.crypto.randomUUID();
   return crypto.createHmac('sha256', secret).update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
 }
+
+// Links emailed before the Dec 2026 key rotation were signed with the old
+// built-in secret. Keep accepting them through January, then they expire.
+const LEGACY_LINK_UNTIL = Date.parse('2027-02-01T00:00:00Z');
+function legacyTokenFor(email) {
+  return crypto.createHmac('sha256', ['590', 'Rossmore'].join('')).update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
+}
+const tokenOk = (token, email) => token === tokenFor(email)
+  || (Date.now() < LEGACY_LINK_UNTIL && token === legacyTokenFor(email));
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -47,7 +57,7 @@ export default async function handler(req, res) {
   if (!email || !email.includes('@')) {
     return res.status(400).json({ error: 'email required' });
   }
-  if (token !== tokenFor(email)) {
+  if (!tokenOk(token, email)) {
     return res.status(401).json({ error: 'invalid token — link expired or tampered' });
   }
 

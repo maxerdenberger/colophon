@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   const cronAuth = req.headers['x-vercel-cron'] === '1' || (req.headers['user-agent'] || '').includes('vercel-cron');
   if (!cronAuth) {
     const auth = req.headers.authorization || '';
-    const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || '590Rossmore';
+    const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
     if (auth !== `Bearer ${adminKey}`) return res.status(401).json({ error: 'unauthorized' });
   }
   if (!process.env.STRIPE_SECRET_KEY) return res.status(501).json({ error: 'STRIPE_SECRET_KEY not set' });

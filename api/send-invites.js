@@ -9,7 +9,7 @@ export default async function handler(req, res) {
 
   // ── Auth: Bearer ADMIN_KEY (or legacy ADMIN_SECRET) ──────────────────────
   const auth = req.headers.authorization || '';
-  const secret = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || '590Rossmore';
+  const secret = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
   if (auth !== `Bearer ${secret}`) {
     return res.status(401).json({ error: 'unauthorized' });
   }

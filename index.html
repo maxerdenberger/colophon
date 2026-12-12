@@ -4789,7 +4789,7 @@ function YearSuccessPage({ accent, setPage }) {
 // ── ADMIN PAGE (Bearer-gated console for sending invite batches) ──────────
 // Client-side admin gate. The same secret is also passed as Bearer to
 // /api/send-invites — keep ADMIN_SECRET on Vercel matched to this value.
-const ADMIN_PW = '590Rossmore';
+// Admin key is checked server-side by /api/admin-verify; it never ships in the page.
 
 // Live numbers off the in-memory bench — total / available / median yoe /
 // past clients / discipline breakdown / region split.
@@ -10261,12 +10261,42 @@ function AdminPage({ accent, setPage }) {
     try {
       if (typeof window === 'undefined') return '';
       const stored = localStorage.getItem('colophon_admin_secret');
-      return (stored === ADMIN_PW) ? stored : '';
+      return stored || '';
     } catch { return ''; }
   })();
   const [secret, setSecret] = useState(_initialSecret);
   const [authed, setAuthed] = useState(!!_initialSecret);
   const [mode, setMode] = useState('quick'); // 'quick' | 'batch'
+
+  const [unlocking, setUnlocking] = useState(false);
+  const verifyKey = async (k) => {
+    const r = await fetch('/api/admin-verify', { method: 'POST', headers: { Authorization: `Bearer ${k}` } });
+    if (r.ok) return { ok: true };
+    const j = await r.json().catch(() => ({}));
+    return { ok: false, error: j.error || 'wrong key' };
+  };
+  const unlock = async () => {
+    const k = secret.trim();
+    if (!k || unlocking) return;
+    setUnlocking(true); setErr('');
+    try {
+      const v = await verifyKey(k);
+      if (!v.ok) { setErr(v.error); return; }
+      try { localStorage.setItem('colophon_admin_secret', k); } catch {}
+      setSecret(k); setAuthed(true);
+    } catch (e) { setErr('could not reach the server'); }
+    finally { setUnlocking(false); }
+  };
+  // A remembered key is re-checked quietly; if it was rotated, sign out.
+  useEffect(() => {
+    if (!_initialSecret) return;
+    verifyKey(_initialSecret).then((v) => {
+      if (!v.ok) {
+        try { localStorage.removeItem('colophon_admin_secret'); } catch {}
+        setAuthed(false); setSecret(''); setErr(v.error);
+      }
+    }).catch(() => {});
+  }, []);
 
   // Quick-test form state
   const [form, setForm] = useState({
@@ -10363,22 +10393,12 @@ function AdminPage({ accent, setPage }) {
         <h2 style={{ fontFamily: GS, fontWeight: 700, fontSize: 32, letterSpacing: '-0.02em' }}>admin</h2>
         <p style={{ fontFamily: GM, fontSize: 12, color: C.soft, maxWidth: '38ch', lineHeight: 1.7, textAlign: 'center' }}>Paste the admin secret to unlock the invite sender.</p>
         <input type="password" value={secret} onChange={(e) => setSecret(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key !== 'Enter' || !secret.trim()) return;
-            if (secret.trim() !== ADMIN_PW) { setErr('wrong password'); return; }
-            try { localStorage.setItem('colophon_admin_secret', secret.trim()); } catch {}
-            setErr(''); setAuthed(true);
-          }}
+          onKeyDown={(e) => { if (e.key === 'Enter') unlock(); }}
           placeholder="admin secret"
           style={{ ...inputStyle, maxWidth: 360 }} />
-        <button onClick={() => {
-            if (!secret.trim()) return;
-            if (secret.trim() !== ADMIN_PW) { setErr('wrong password'); return; }
-            try { localStorage.setItem('colophon_admin_secret', secret.trim()); } catch {}
-            setErr(''); setAuthed(true);
-          }}
+        <button onClick={unlock} disabled={unlocking}
           style={{ fontFamily: GM, fontSize: 11, letterSpacing: '0.08em', background: C.ink, color: C.cream, border: 'none', padding: '12px 22px', cursor: 'pointer', borderRadius: 6 }}>
-          unlock →
+          {unlocking ? 'checking…' : 'unlock →'}
         </button>
         {err && <p style={{ fontFamily: GM, fontSize: 11, color: '#b04040' }}>{err}</p>}
       </div>);

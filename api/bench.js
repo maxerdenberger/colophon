@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   }
 
   const auth = req.headers.authorization || '';
-  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || '590Rossmore';
+  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
   const isAdmin = auth === `Bearer ${adminKey}`;
 
   // Status filter defaults: admin sees everything, public only bench

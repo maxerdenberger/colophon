@@ -42,7 +42,7 @@ const DAILY_BATCH    = parseInt(process.env.DAILY_BATCH_SIZE || '25', 10);
 const DAY = 24 * 60 * 60 * 1000;
 
 function tokenFor(email) {
-  const secret = process.env.AVAILABILITY_TOKEN_SECRET || process.env.ADMIN_KEY || '590Rossmore';
+  const secret = process.env.AVAILABILITY_TOKEN_SECRET || process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
   return crypto.createHmac('sha256', secret).update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
 }
 
@@ -132,8 +132,10 @@ export default async function handler(req, res) {
   // Auth: accept Vercel Cron OR admin Bearer.
   const cronAuth = req.headers.authorization || '';
   const cronSecret = process.env.CRON_SECRET;
-  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || '590Rossmore';
-  const isVercelCron = !!req.headers['x-vercel-cron'] || (cronSecret && cronAuth === `Bearer ${cronSecret}`);
+  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
+  const isVercelCron = cronSecret
+    ? cronAuth === `Bearer ${cronSecret}`
+    : !!req.headers['x-vercel-cron'];
   const isAdmin = cronAuth === `Bearer ${adminKey}`;
   if (!isVercelCron && !isAdmin) {
     return res.status(401).json({ error: 'unauthorized' });

@@ -13,7 +13,7 @@
 //
 // Returns { sent, failed, dryRun, count, sample } where sample is first 5 recipients.
 //
-// Auth: Bearer ADMIN_KEY (or legacy ADMIN_SECRET, falls back to '590Rossmore').
+// Auth: Bearer ADMIN_KEY (or legacy ADMIN_SECRET; unset = locked).
 
 import { Resend } from 'resend';
 import { google } from 'googleapis';
@@ -196,7 +196,7 @@ export default async function handler(req, res) {
   }
   
   const auth = req.headers.authorization || '';
-  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || '590Rossmore';
+  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
   if (auth !== `Bearer ${adminKey}`) {
     return res.status(401).json({ error: 'unauthorized' });
   }
