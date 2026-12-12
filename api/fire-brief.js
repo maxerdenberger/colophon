@@ -14,6 +14,9 @@
 //     timing?:  string   — e.g. "immediate", "next 2 weeks"
 //     budget?:  string   — e.g. "lean", "mid-range"
 //     topN?:    number   — how many to reach out to (default 15, max 40)
+//     recipients?: string[] — exact emails to send to, in order. Skips
+//                            ranking: what the admin picked is what sends.
+//     title?:   string   — short role headline for the brief log
 //     dryRun?:  boolean  — skip send + stamp, just return what would fire
 //   }
 //
@@ -24,6 +27,7 @@ import { Resend } from 'resend';
 import crypto from 'crypto';
 import { readBench } from './_utils/sheets-v2.js';
 import { appendPingLog, logBrief } from './_utils/sheets.js';
+import { askJSON, aiConfigured } from './_utils/ai.js';
 
 const FROM      = 'Colophon <bench@colophon.contact>';
 const REPLY_TO  = 'bench@colophon.contact';
@@ -65,6 +69,11 @@ export default async function handler(req, res) {
   const topN         = Math.min(40, Math.max(1, Number(body.topN) || 15));
   const dryRun       = body.dryRun === true || body.dryRun === 'true' || body.dryRun === '1';
   const includeTeams = body.includeTeams === true || body.includeTeams === 'true';
+  const budget       = String(body.budget || '').trim();
+  const title        = String(body.title  || '').trim();
+  const recipients   = Array.isArray(body.recipients)
+    ? body.recipients.map((e) => String(e || '').trim().toLowerCase()).filter(Boolean).slice(0, 40)
+    : [];
 
   if (!brief) return res.status(400).json({ error: 'missing brief' });
 
@@ -72,7 +81,7 @@ export default async function handler(req, res) {
 
   // Log brief spec to Briefs sheet (skip on dry run — no emails sent yet)
   if (!dryRun) {
-    logBrief({ briefId, brief, timing, rates }).catch(() => {});
+    logBrief({ briefId, brief: title ? `${title}\n\n${brief}` : brief, timing, rates }).catch(() => {});
   }
 
   // ── 1. Read bench ────────────────────────────────────────────────────────
@@ -81,7 +90,9 @@ export default async function handler(req, res) {
     const { rows } = await readBench();
     candidates = rows
       .filter((r) => {
-        if (r.status !== 'bench' || !r.email || /booked/i.test(r.availability || '')) return false;
+        if (r.status !== 'bench' || !r.email) return false;
+        if (recipients.length) return recipients.includes(String(r.email).trim().toLowerCase());
+        if (/booked/i.test(r.availability || '')) return false;
         // teams: skip unless includeTeams param is set
         if (!includeTeams && r.partners && String(r.partners).trim()) return false;
         if (!rates.length) return true;
@@ -118,8 +129,13 @@ export default async function handler(req, res) {
   // ── 2. Rank candidates ───────────────────────────────────────────────────
   let ranked = [];
   let matchMode = 'keyword';
+  let aiError = null;
 
-  if (process.env.ANTHROPIC_API_KEY) {
+  if (recipients.length) {
+    const byEmail = new Map(candidates.map((c) => [c.email.trim().toLowerCase(), c]));
+    ranked = recipients.filter((e) => byEmail.has(e)).map((e) => ({ ...byEmail.get(e), score: null, reason: '' }));
+    matchMode = 'picked';
+  } else if (aiConfigured()) {
     try {
       const roster = candidates.slice(0, 250).map((c) => ({
         id:    c.email,
@@ -143,34 +159,15 @@ ${JSON.stringify(roster)}
 Return strictly JSON, nothing else:
 { "matches": [ { "id": "<email>", "score": 0-100, "reason": "<one short phrase>" } ] }`;
 
-      const r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'x-api-key': process.env.ANTHROPIC_API_KEY,
-          'anthropic-version': '2023-06-01',
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          model:      'claude-3-5-sonnet-20241022',
-          max_tokens: 2000,
-          messages:   [{ role: 'user', content: prompt }],
-        }),
-      });
-      const data = await r.json();
-      if (r.ok && data.content?.[0]?.text) {
-        const m = data.content[0].text.match(/\{[\s\S]*\}/);
-        if (m) {
-          const parsed = JSON.parse(m[0]);
-          if (Array.isArray(parsed.matches) && parsed.matches.length) {
-            const byEmail = new Map(candidates.map((c) => [c.email, c]));
-            ranked = parsed.matches
-              .filter((m) => byEmail.has(m.id))
-              .map((m) => ({ ...byEmail.get(m.id), score: m.score, reason: m.reason || '' }));
-            matchMode = 'ai';
-          }
-        }
+      const parsed = await askJSON({ prompt, maxTokens: 2000 });
+      if (Array.isArray(parsed.matches) && parsed.matches.length) {
+        const byEmail = new Map(candidates.map((c) => [c.email, c]));
+        ranked = parsed.matches
+          .filter((m) => byEmail.has(m.id))
+          .map((m) => ({ ...byEmail.get(m.id), score: m.score, reason: m.reason || '' }));
+        if (ranked.length) matchMode = 'ai';
       }
-    } catch { /* fall through to keyword */ }
+    } catch (e) { aiError = e.message; }
   }
 
   if (!ranked.length) {
@@ -210,7 +207,7 @@ Return strictly JSON, nothing else:
   // Replies come back to bench@colophon.contact.
   let drafts = [];
 
-  if (process.env.ANTHROPIC_API_KEY) {
+  if (aiConfigured()) {
     try {
       const mini = ranked.map((c) => ({
         email: c.email,
@@ -239,30 +236,9 @@ ${JSON.stringify(mini)}
 Return strictly JSON, nothing else:
 { "drafts": [ { "email": "...", "subject": "...", "body": "..." } ] }`;
 
-      const r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'x-api-key': process.env.ANTHROPIC_API_KEY,
-          'anthropic-version': '2023-06-01',
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          model:      'claude-3-5-sonnet-20241022',
-          max_tokens: 3000,
-          messages:   [{ role: 'user', content: draftPrompt }],
-        }),
-      });
-      const data = await r.json();
-      if (r.ok && data.content?.[0]?.text) {
-        const m = data.content[0].text.match(/\{[\s\S]*\}/);
-        if (m) {
-          const parsed = JSON.parse(m[0]);
-          if (Array.isArray(parsed.drafts) && parsed.drafts.length) {
-            drafts = parsed.drafts;
-          }
-        }
-      }
-    } catch { /* fall through to template */ }
+      const parsed = await askJSON({ prompt: draftPrompt, maxTokens: 3000 });
+      if (Array.isArray(parsed.drafts) && parsed.drafts.length) drafts = parsed.drafts;
+    } catch (e) { aiError = aiError || e.message; }
   }
 
   // Template fallback — one per creative
@@ -343,7 +319,7 @@ Return strictly JSON, nothing else:
 
   const sent   = results.filter((x) => x.id || x.dryRun).length;
   const failed = results.filter((x) => x.error).length;
-  return res.status(200).json({ ok: failed === 0, sent, failed, matched: ranked.length, matchMode, dryRun, briefId, results });
+  return res.status(200).json({ ok: failed === 0, sent, failed, matched: ranked.length, matchMode, dryRun, briefId, results, ...(aiError ? { aiError } : {}) });
 }
 
 function wrapHtml(text, links) {

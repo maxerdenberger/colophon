@@ -1,17 +1,30 @@
 {
   "installCommand": "npm ci --prefer-offline --no-audit --no-fund",
-  "regions": ["iad1"],
+  "regions": [
+    "iad1"
+  ],
   "functions": {
-    "api/*.js": { "maxDuration": 30 }
+    "api/*.js": {
+      "maxDuration": 60
+    }
   },
   "rewrites": [
-    { "source": "/brief", "destination": "/brief.html" },
-    { "source": "/((?!api/|.*\\.).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!api/|.*\\.).*)",
+      "destination": "/index.html"
+    }
   ],
   "crons": [
     {
       "path": "/api/daily",
       "schedule": "0 13 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/brief",
+      "destination": "/admin#compose",
+      "permanent": false
     }
   ]
 }
