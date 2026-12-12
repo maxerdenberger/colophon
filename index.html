@@ -7030,43 +7030,63 @@ function BriefEngineCard() {
   );
 }
 
-// Bench leaderboard — ranked by responsiveness (ping response rate) + freshness (days since avail update).
-// Score 0–100: responsiveness×60 + freshness×40.
+// Bench leaderboard: score = speed 40 + rate 25 + volume 15 + recency 20.
+// Speed is typical reply time (recent pings weighted). See api/bench-leaderboard.js.
 function BenchLeaderboard({ secret }) {
-  const [members, setMembers] = React.useState(null);
+  const [data, setData]       = React.useState(null);
   const [error, setError]     = React.useState('');
   const [showAll, setShowAll] = React.useState(false);
-  const PREVIEW = 5;
+  const PREVIEW = 10;
 
   React.useEffect(() => {
     if (!secret) return;
     fetch('/api/bench-leaderboard', { headers: { Authorization: `Bearer ${secret}` } })
       .then((r) => r.json())
-      .then((d) => { if (d.members) setMembers(d.members); else setError(d.error || 'failed'); })
+      .then((d) => { if (d.members) setData(d); else setError(d.error || 'failed'); })
       .catch((e) => setError(e.message));
   }, [secret]);
 
-  const scoreColor = (s) => s >= 80 ? '#3F7F4A' : s >= 50 ? '#C87C18' : '#c0392b';
-  const fmtDays = (d) => d > 999 ? 'never' : d === 0 ? 'today' : `${d}d ago`;
-
+  const members = data ? data.members : null;
+  const DASH = '\u2013';
+  const scoreColor = (s) => s == null ? C.soft : s >= 70 ? '#3F7F4A' : s >= 45 ? '#C87C18' : '#c0392b';
+  const latColor = (h) => h == null ? '#c0392b' : h < 4 ? '#3F7F4A' : h < 24 ? '#7a9a3a' : '#C87C18';
+  const fmtLat = (h) => {
+    if (h == null) return 'miss';
+    if (h < 1) return `${Math.max(1, Math.round(h * 60))}m`;
+    if (h < 24) return `${Math.round(h)}h`;
+    return `${Math.round(h / 24)}d`;
+  };
+  const fmtTypical = (h) => h == null ? DASH : (data && h >= data.windowHours) ? '7d+' : fmtLat(h);
+  const fmtAgo = (d) => d == null ? 'never' : d <= 0 ? 'today' : `${d}d`;
   const avBadge = (a) => {
     if (!a) return null;
     const col = /immediate|ready/i.test(a) ? '#3F7F4A' : /2.4|weeks/i.test(a) ? '#C87C18' : '#888580';
-    const lbl = /immediate|ready/i.test(a) ? 'open' : /2.4|weeks/i.test(a) ? 'soon' : 'booked';
+    const lbl = /immediate|ready/i.test(a) ? 'open' : /2.4|weeks/i.test(a) ? 'soon' : /selective|right thing/i.test(a) ? 'selective' : 'booked';
     return { col, lbl };
   };
 
   const rows = members ? (showAll ? members : members.slice(0, PREVIEW)) : [];
+  const cols = '24px minmax(0,1fr) 44px 52px 52px 44px 52px 60px';
+  const head = [
+    ['#', ''], ['name', ''], ['score', 'out of 100'],
+    ['speed', 'how quickly: typical reply time, recent pings weighted (40)'],
+    ['rate', 'how often: replies / pings (25)'],
+    ['times', 'how many times they have replied (15)'],
+    ['last', 'time since last reply (20)'],
+    ['status', 'current availability'],
+  ];
 
   return (
     <div style={{ marginBottom: 32, borderTop: `1px solid ${C.rule}`, paddingTop: 24 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18, gap: 12 }}>
         <div>
           <p style={{ fontFamily: GM, fontSize: 10, letterSpacing: '0.12em', color: C.soft, textTransform: 'uppercase', marginBottom: 4 }}>bench</p>
           <p style={{ fontFamily: GS, fontWeight: 700, fontSize: 20, letterSpacing: '-0.02em', margin: 0 }}>leaderboard</p>
         </div>
         {members && (
-          <span style={{ fontFamily: GM, fontSize: 10, color: C.soft }}>{members.length} members · score = responsiveness + freshness</span>
+          <span style={{ fontFamily: GM, fontSize: 10, color: C.soft, textAlign: 'right' }}>
+            {data.ranked} ranked of {members.length}<br />speed 40 · rate 25 · times 15 · last reply 20
+          </span>
         )}
       </div>
 
@@ -7074,37 +7094,47 @@ function BenchLeaderboard({ secret }) {
       {!members && !error && <p style={{ fontFamily: GM, fontSize: 11, color: C.soft }}>loading…</p>}
       {members && (
         <>
-          {/* header */}
-          <div style={{ display: 'grid', gridTemplateColumns: '28px 1fr 52px 80px 80px 70px', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${C.rule}`, marginBottom: 4 }}>
-            {['#', 'name', 'score', 'replies', 'updated', 'status'].map((h) => (
-              <span key={h} style={{ fontFamily: GM, fontSize: 9, letterSpacing: '0.12em', color: C.soft, textTransform: 'uppercase' }}>{h}</span>
+          <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 8, paddingBottom: 8, borderBottom: `1px solid ${C.rule}`, marginBottom: 4 }}>
+            {head.map(([h, tip]) => (
+              <span key={h} title={tip} style={{ fontFamily: GM, fontSize: 9, letterSpacing: '0.12em', color: C.soft, textTransform: 'uppercase', cursor: tip ? 'help' : 'default' }}>{h}</span>
             ))}
           </div>
-          {rows.map((m, i) => {
+          {rows.map((m) => {
             const av = avBadge(m.availability);
+            const top = m.rank && m.rank <= 3;
+            const p = m.parts || {};
             return (
-              <div key={m.email} style={{ display: 'grid', gridTemplateColumns: '28px 1fr 52px 80px 80px 70px', gap: 8, padding: '8px 0', borderBottom: `1px solid ${C.rule}`, alignItems: 'center' }}>
-                <span style={{ fontFamily: GM, fontSize: 11, color: i < 3 ? C.ink : C.soft, fontWeight: i < 3 ? 600 : 400 }}>{i + 1}</span>
+              <div key={m.email} style={{ display: 'grid', gridTemplateColumns: cols, gap: 8, padding: '8px 0', borderBottom: `1px solid ${C.rule}`, alignItems: 'center', opacity: m.rank ? 1 : 0.5 }}>
+                <span style={{ fontFamily: GM, fontSize: 11, color: top ? C.ink : C.soft, fontWeight: top ? 600 : 400 }}>{m.rank || DASH}</span>
                 <div style={{ minWidth: 0 }}>
                   <p style={{ fontFamily: GS, fontWeight: 600, fontSize: 13, letterSpacing: '-0.01em', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name || m.email}</p>
-                  {m.discipline && <p style={{ fontFamily: GM, fontSize: 10, color: C.soft, margin: 0 }}>{m.discipline}{m.rateTier ? ` · ${m.rateTier}` : ''}</p>}
-                </div>
-                <div>
-                  <span style={{ fontFamily: GM, fontSize: 12, fontWeight: 600, color: scoreColor(m.score) }}>{m.score}</span>
-                  <div style={{ height: 3, background: 'rgba(13,13,11,0.08)', borderRadius: 2, marginTop: 4 }}>
-                    <div style={{ height: '100%', width: `${m.score}%`, background: scoreColor(m.score), borderRadius: 2 }} />
+                  <div style={{ display: 'flex', gap: 4, alignItems: 'center', marginTop: 3, flexWrap: 'wrap' }}>
+                    {m.history && m.history.length ? m.history.map((h, i) => (
+                      <span key={i} title={`pinged ${h.sentAt.slice(0, 10)}`}
+                        style={{ fontFamily: GM, fontSize: 9, padding: '1px 4px', borderRadius: 2, color: '#f4ede2', background: latColor(h.hours), opacity: 1 - i * 0.12 }}>
+                        {fmtLat(h.hours)}
+                      </span>
+                    )) : (
+                      <span style={{ fontFamily: GM, fontSize: 10, color: C.soft }}>{m.pingsOpen ? `${m.pingsOpen} ping open` : 'never pinged'}{m.discipline ? ` · ${m.discipline}` : ''}</span>
+                    )}
                   </div>
                 </div>
-                <span style={{ fontFamily: GM, fontSize: 11, color: C.ink }}>
-                  {m.pingsSent === 0 ? <span style={{ color: C.soft }}>—</span> : `${m.responsiveness}% (${m.pingsResponded}/${m.pingsSent})`}
-                </span>
-                <span style={{ fontFamily: GM, fontSize: 11, color: m.daysSinceUpdate > 30 ? '#c0392b' : m.daysSinceUpdate > 14 ? '#C87C18' : C.ink }}>
-                  {fmtDays(m.daysSinceUpdate)}
-                </span>
+                <div>
+                  <span style={{ fontFamily: GM, fontSize: 12, fontWeight: 600, color: scoreColor(m.score) }}>{m.score == null ? DASH : m.score}</span>
+                  {m.score != null && (
+                    <div style={{ height: 3, background: 'rgba(13,13,11,0.08)', borderRadius: 2, marginTop: 4 }}>
+                      <div style={{ height: '100%', width: `${m.score}%`, background: scoreColor(m.score), borderRadius: 2 }} />
+                    </div>
+                  )}
+                </div>
+                <span title={m.parts ? `${p.speed}/40` : ''} style={{ fontFamily: GM, fontSize: 11, fontWeight: 600, color: m.tier === 'missed' ? '#c0392b' : latColor(m.typicalHours) }}>{fmtTypical(m.typicalHours)}</span>
+                <span title={m.parts ? `${p.rate}/25` : ''} style={{ fontFamily: GM, fontSize: 11, color: C.ink }}>{m.pingsClosed ? `${m.pingsAnswered}/${m.pingsClosed}` : DASH}</span>
+                <span title={m.parts ? `${p.volume}/15` : ''} style={{ fontFamily: GM, fontSize: 11, color: C.ink }}>{m.pingsClosed ? m.pingsAnswered : DASH}</span>
+                <span title={m.parts ? `${p.recency}/20` : ''} style={{ fontFamily: GM, fontSize: 11, color: m.daysSinceReply == null ? '#c0392b' : m.daysSinceReply > 45 ? '#C87C18' : C.ink }}>{m.pingsClosed ? fmtAgo(m.daysSinceReply) : DASH}</span>
                 {av ? (
                   <span style={{ fontFamily: GM, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: av.col, fontWeight: 600 }}>{av.lbl}</span>
                 ) : (
-                  <span style={{ fontFamily: GM, fontSize: 10, color: C.soft }}>—</span>
+                  <span style={{ fontFamily: GM, fontSize: 10, color: C.soft }}>{DASH}</span>
                 )}
               </div>
             );
