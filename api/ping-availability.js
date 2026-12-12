@@ -165,10 +165,40 @@ export default async function handler(req, res) {
   if (oldestFirst) {
     approvedRows.sort((a, b) => (a.lastUpdate || 0) - (b.lastUpdate || 0));
   }
+  // Skip anyone already pinged in the last N days (default 7), so sending a
+  // batch each day walks through the whole bench instead of re-pinging the
+  // same non-responders at the top of the stale list.
+  const skipDays = req.body && Number.isFinite(+req.body.skipPingedWithinDays)
+    ? Math.max(0, +req.body.skipPingedWithinDays) : 7;
+  let skippedRecent = 0;
+  if (skipDays > 0) {
+    try {
+      const authR = new google.auth.JWT({
+        email: process.env.GOOGLE_SERVICE_EMAIL,
+        key: String(process.env.GOOGLE_PRIVATE_KEY).replace(/\\n/g, '\n'),
+        scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+      });
+      const pr = await google.sheets({ version: 'v4', auth: authR }).spreadsheets.values.get({
+        spreadsheetId: process.env.SHEETS_SPREADSHEET_ID,
+        range: 'Availability Pings!A:C',
+      });
+      const cutoff = Date.now() - skipDays * 86400000;
+      const recent = new Set();
+      for (const row of (pr.data.values || []).slice(1)) {
+        const t = Date.parse(String(row[0] || ''));
+        if (Number.isFinite(t) && t >= cutoff) recent.add(String(row[2] || '').trim().toLowerCase());
+      }
+      const before = approvedRows.length;
+      approvedRows = approvedRows.filter((r) => !recent.has(r.email.toLowerCase()));
+      skippedRecent = before - approvedRows.length;
+    } catch { /* no Pings tab yet: nothing to skip */ }
+  }
+
   const batchSize = req.body && Number.isFinite(+req.body.batchSize) && +req.body.batchSize > 0
     ? Math.min(+req.body.batchSize, 100)
     : null;
-  const totalEligible = approvedRows.length;
+  const totalEligible = approvedRows.length + skippedRecent;
+  const remaining     = approvedRows.length;
   if (batchSize && batchSize < approvedRows.length) {
     approvedRows = approvedRows.slice(0, batchSize);
   }
@@ -178,6 +208,8 @@ export default async function handler(req, res) {
       ok: true, dryRun: true,
       recipientCount: approvedRows.length,
       totalEligible,
+      remaining,
+      skippedRecent,
       batchSize: batchSize || approvedRows.length,
       oldestFirst,
       recipients: approvedRows.slice(0, 10).map((r) => ({
@@ -235,6 +267,8 @@ export default async function handler(req, res) {
     sent, failed,
     recipientCount: approvedRows.length,
     totalEligible,
+    remaining: remaining - sent,
+    skippedRecent,
     batchSize: batchSize || approvedRows.length,
     oldestFirst,
     pingLog,

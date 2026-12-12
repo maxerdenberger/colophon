@@ -11,8 +11,8 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
     --ink: #0d0d0b;
-    --paper: #f4f1ec;
-    --sand: #e8e5de;
+    --paper: #F2EDE4;
+    --sand: #FAFAF8;
     --rule: rgba(13,13,11,0.12);
     --soft: #888580;
     --orange: #ff5100;
@@ -172,7 +172,10 @@
 <body>
 <div class="wrap">
 
-  <div class="wordmark">colo<span>phon</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:40px;">
+    <div class="wordmark" style="margin-bottom:0;">colo<span>phon</span></div>
+    <a href="/admin" style="font-family:var(--mono);font-size:11px;color:var(--soft);text-decoration:underline;text-underline-offset:3px;">&larr; admin</a>
+  </div>
 
   <p class="page-label">admin — outbound</p>
   <h1>fire a brief.</h1>
@@ -347,19 +350,22 @@ If you're open, respond within 5 hours to be put in front of the hiring manager.
   }
 
   // ── Key persistence ──────────────────────────────────────────────────────
-  const KEY_STORE = 'colophon_admin_key';
-  function savedKey() { try { return sessionStorage.getItem(KEY_STORE) || ''; } catch { return ''; } }
+  // Shares the admin page's sign-in (same key, kept on this device), so
+  // coming here from /admin never asks again.
+  const KEY_STORE = 'colophon_admin_secret';
+  function savedKey() {
+    try { return localStorage.getItem(KEY_STORE) || sessionStorage.getItem('colophon_admin_key') || ''; } catch { return ''; }
+  }
   function saveKey() {
     const v = document.getElementById('adminKey').value.trim();
     if (!v) return;
-    try { sessionStorage.setItem(KEY_STORE, v); } catch {}
-    document.getElementById('keySaved').style.display = 'block';
+    try { localStorage.setItem(KEY_STORE, v); } catch {}
+    document.getElementById('keySection').style.display = 'none';
   }
-  // Pre-fill from session
   const _k = savedKey();
   if (_k) {
     document.getElementById('adminKey').value = _k;
-    document.getElementById('keySaved').style.display = 'block';
+    document.getElementById('keySection').style.display = 'none';
   }
 
   // ── Fire ─────────────────────────────────────────────────────────────────
@@ -444,7 +450,13 @@ If you're open, respond within 5 hours to be put in front of the hiring manager.
     el.style.display = 'block';
   }
 
-  function showErr(msg) { showStatus(msg, true); }
+  function showErr(msg) {
+    // a bad or missing key: bring the key field back so it can be fixed
+    if (/admin key|unauthori[sz]ed|\b401\b/i.test(String(msg))) {
+      document.getElementById('keySection').style.display = '';
+    }
+    showStatus(msg, true);
+  }
   function showStatus(msg, isErr) {
     const el = document.getElementById('status');
     if (!msg) { el.style.display = 'none'; return; }

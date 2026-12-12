@@ -9793,7 +9793,6 @@ function AdminBenchBrowser({ secret }) {
           Server reads the Sheet directly (no CSV cache) so the recipient
           list is exactly current. */}
       <BatchSendsPanel secret={secret} append={append} />
-      <PingAvailabilitySection secret={secret} append={append} />
 
       {/* Bulk archive — collapses pending parking-lot into rejects bin so
           the bench is two-state: approved (on bench) or denied (in bin). */}
@@ -10174,13 +10173,94 @@ function AdminTopBar() {
   );
 }
 
+// Ping the bench: the one-button version. Sits at the top of admin.
+// Loads a dry run on open (nothing sends), shows how many are due, sends
+// up to 100 (Resend free tier daily cap) stalest-first. Anyone pinged in
+// the last 7 days is skipped server-side, so one tap a day works through
+// the whole bench.
+function PingBenchCard({ secret }) {
+  const [info, setInfo]     = React.useState(null);   // dry-run result
+  const [state, setState]   = React.useState('loading'); // loading | ready | sending | done | error
+  const [result, setResult] = React.useState(null);
+  const [err, setErr]       = React.useState('');
+  const BATCH = 100;
+
+  const load = React.useCallback(async () => {
+    setState('loading'); setErr('');
+    try {
+      const r = await fetch('/api/ping-availability', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
+        body: JSON.stringify({ dryRun: true, batchSize: BATCH, oldestFirst: true }),
+      });
+      const j = await r.json();
+      if (!r.ok || !j.ok) throw new Error(j.error || 'failed');
+      setInfo(j); setState('ready');
+    } catch (e) { setErr(e.message); setState('error'); }
+  }, [secret]);
+
+  React.useEffect(() => { if (secret) load(); }, [secret, load]);
+
+  const send = async () => {
+    if (!info || !info.recipientCount) return;
+    if (!window.confirm(`Email the availability check-in to ${info.recipientCount} people now?`)) return;
+    setState('sending');
+    try {
+      const r = await fetch('/api/ping-availability', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
+        body: JSON.stringify({ batchSize: BATCH, oldestFirst: true }),
+      });
+      const j = await r.json();
+      if (!r.ok || !j.ok) throw new Error(j.error || 'send failed');
+      setResult(j); setState('done');
+    } catch (e) { setErr(e.message); setState('error'); }
+  };
+
+  const due   = info ? info.recipientCount : 0;
+  const left  = info ? Math.max(0, (info.remaining || 0) - due) : 0;
+  const total = info ? info.totalEligible : 0;
+  const recent = info ? (info.skippedRecent || 0) : 0;
+
+  return (
+    <div style={{ marginBottom: 32, padding: '20px 22px', background: C.paper, border: `1px solid ${C.rule}` }}>
+      <p style={{ fontFamily: GM, fontSize: 10, letterSpacing: '0.12em', color: C.soft, textTransform: 'uppercase', marginBottom: 8 }}>availability</p>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ minWidth: 0 }}>
+          <p style={{ fontFamily: GS, fontWeight: 700, fontSize: 20, letterSpacing: '-0.02em', margin: '0 0 6px' }}>ping the bench</p>
+          <p style={{ fontFamily: GM, fontSize: 11, color: C.soft, lineHeight: 1.6, margin: 0 }}>
+            {state === 'loading' && 'checking who is due…'}
+            {state === 'error' && <span style={{ color: '#c0392b' }}>{err} · <a href="#" onClick={(e) => { e.preventDefault(); load(); }} style={{ color: '#c0392b' }}>retry</a></span>}
+            {state === 'ready' && (due
+              ? <>{due} due today, stalest first{left ? ` · ${left} more after that` : ''}{recent ? ` · ${recent} pinged this week, skipped` : ''}</>
+              : <>everyone on the bench ({total}) has been pinged in the last 7 days</>)}
+            {state === 'sending' && `sending ${due}…`}
+            {state === 'done' && result && (
+              <span style={{ color: '#3F7F4A' }}>
+                ✓ {result.sent} sent{result.failed ? ` · ${result.failed} failed` : ''}
+                {result.remaining > 0 ? ` · ${result.remaining} left, tap again tomorrow` : ' · whole bench covered'}
+              </span>
+            )}
+          </p>
+        </div>
+        {state === 'ready' && due > 0 && (
+          <button type="button" onClick={send}
+            style={{ fontFamily: GM, fontSize: 12, padding: '12px 18px', background: C.ink, color: C.cream, border: 'none', borderRadius: 2, cursor: 'pointer', flexShrink: 0 }}>
+            send {due} pings →
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function AdminPage({ accent, setPage }) {
   // Read auth synchronously in the initializer so the first render already
   // knows we're authed — no flash of login UI before the useEffect runs.
   const _initialSecret = (() => {
     try {
       if (typeof window === 'undefined') return '';
-      const stored = sessionStorage.getItem('colophon_admin_secret');
+      const stored = localStorage.getItem('colophon_admin_secret');
       return (stored === ADMIN_PW) ? stored : '';
     } catch { return ''; }
   })();
@@ -10227,7 +10307,7 @@ function AdminPage({ accent, setPage }) {
       if (res.status === 401) {
         setAuthed(false);
         setErr('unauthorized — check the admin secret');
-        try { sessionStorage.removeItem('colophon_admin_secret'); } catch {}
+        try { localStorage.removeItem('colophon_admin_secret'); } catch {}
         return;
       }
       if (!res.ok || j.error) throw new Error(j.error || `error ${res.status}`);
@@ -10286,7 +10366,7 @@ function AdminPage({ accent, setPage }) {
           onKeyDown={(e) => {
             if (e.key !== 'Enter' || !secret.trim()) return;
             if (secret.trim() !== ADMIN_PW) { setErr('wrong password'); return; }
-            try { sessionStorage.setItem('colophon_admin_secret', secret.trim()); } catch {}
+            try { localStorage.setItem('colophon_admin_secret', secret.trim()); } catch {}
             setErr(''); setAuthed(true);
           }}
           placeholder="admin secret"
@@ -10294,7 +10374,7 @@ function AdminPage({ accent, setPage }) {
         <button onClick={() => {
             if (!secret.trim()) return;
             if (secret.trim() !== ADMIN_PW) { setErr('wrong password'); return; }
-            try { sessionStorage.setItem('colophon_admin_secret', secret.trim()); } catch {}
+            try { localStorage.setItem('colophon_admin_secret', secret.trim()); } catch {}
             setErr(''); setAuthed(true);
           }}
           style={{ fontFamily: GM, fontSize: 11, letterSpacing: '0.08em', background: C.ink, color: C.cream, border: 'none', padding: '12px 22px', cursor: 'pointer', borderRadius: 6 }}>
@@ -10329,13 +10409,16 @@ function AdminPage({ accent, setPage }) {
             <h2 style={{ fontFamily: GS, fontWeight: 700, fontSize: 32, letterSpacing: '-0.02em', margin: 0 }}>inbox</h2>
             <p style={{ fontFamily: GM, fontSize: 12, color: C.soft, margin: '6px 0 0' }}>what needs your attention today</p>
           </div>
-          <button onClick={() => { try { sessionStorage.removeItem('colophon_admin_secret'); } catch {} setAuthed(false); setSecret(''); }}
+          <button onClick={() => { try { localStorage.removeItem('colophon_admin_secret'); } catch {} setAuthed(false); setSecret(''); }}
             style={{ fontFamily: GM, fontSize: 10, color: C.soft, background: 'transparent', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
             sign out
           </button>
         </div>
 
         {/* ── SIMPLIFIED DASHBOARD — ordered by urgency ──────────────────── */}
+
+        {/* PING: one tap a day keeps availability current */}
+        <PingBenchCard secret={secret} />
 
         {/* PULSE: bench health at a glance */}
         <AdminStatsPanel accent={accent} />
