@@ -1,0 +1,1740 @@
+{
+  "about": "Colophon reference index. Append-only: add refs, never delete; retire with status 'retired'. Links only, no copied images (this repo is public).",
+  "schema": {
+    "id": "unique, source-prefixed",
+    "url": "permalink or null",
+    "source": "cosmos | web | screenshot | other",
+    "by": "creator if known",
+    "media": "image | video | site | case-study",
+    "cluster": "theme bucket",
+    "tags": "free tags",
+    "found_via": "search terms or who shared it",
+    "added": "YYYY-MM-DD",
+    "status": "inbox | pinned | used | retired",
+    "note": "why it matters"
+  },
+  "clusters": {
+    "north-star": "the two poles: Manual's restraint, Eames' play",
+    "open-ask": "brief and hiring posts",
+    "roster-site": "names lists and roster websites",
+    "editorial-grid": "grids, columns, editorial layout",
+    "swiss": "type-led Swiss posters",
+    "hiring-post": "hiring post layouts from the wild"
+  },
+  "refs": [
+    {
+      "id": "manual-wefolk",
+      "url": "https://manual.studio/work/wefolk",
+      "source": "web",
+      "by": "Manual (studio)",
+      "media": "case-study",
+      "cluster": "north-star",
+      "tags": [
+        "north-star",
+        "restraint",
+        "editorial",
+        "roster",
+        "serif"
+      ],
+      "found_via": "Max",
+      "added": "2026-12-11",
+      "status": "pinned",
+      "note": "Max's north star. Roster agency rebrand: restrained layouts, the work leads, bespoke logotype with a timeless serif, light and dark modes, Challenge / Insight / Solution / Result."
+    },
+    {
+      "id": "eames-office",
+      "url": "https://www.eamesoffice.com",
+      "source": "web",
+      "by": "Eames Office",
+      "media": "site",
+      "cluster": "north-star",
+      "tags": [
+        "north-star",
+        "eames",
+        "play",
+        "primary-shapes"
+      ],
+      "found_via": "Max",
+      "added": "2026-12-11",
+      "status": "pinned",
+      "note": "'Eames meets Manual'. Take the play: simple solid shapes, warm off-white, objects with a smile. Never copy Eames artworks or marks."
+    },
+    {
+      "id": "goodlist-cd-amsterdam",
+      "url": null,
+      "source": "screenshot",
+      "by": "The GOODList",
+      "media": "image",
+      "cluster": "open-ask",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "dark",
+        "type-only",
+        "scattered-type"
+      ],
+      "found_via": "Max (shared 2026-12-11)",
+      "added": "2026-12-11",
+      "status": "pinned",
+      "note": "Job post on near-black paper texture: role, 'Senior Freelance Role', city set as three loose blocks across the frame, tiny masthead top, APPLY NOW bottom. Model for our open-ask card."
+    },
+    {
+      "id": "photo-agency-roster-hover",
+      "url": null,
+      "source": "screenshot",
+      "by": "photographer agency site (unnamed)",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "serif",
+        "hover-reveal",
+        "black"
+      ],
+      "found_via": "Max (shared 2026-12-11)",
+      "added": "2026-12-11",
+      "status": "pinned",
+      "note": "Centered serif name list on black, active name in white, others grey; work images float around the list on hover. Model for a bench roll call post and the bench page."
+    },
+    {
+      "id": "cosmos-1772504729",
+      "url": "https://www.cosmos.so/e/1772504729",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1712026198",
+      "url": "https://www.cosmos.so/e/1712026198",
+      "source": "cosmos",
+      "by": "Superior Type",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1409382983",
+      "url": "https://www.cosmos.so/e/1409382983",
+      "source": "cosmos",
+      "by": "Mockup.Maison",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1845528113",
+      "url": "https://www.cosmos.so/e/1845528113",
+      "source": "cosmos",
+      "by": "daneAleksander",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-2063841606",
+      "url": "https://www.cosmos.so/e/2063841606",
+      "source": "cosmos",
+      "by": "DN design studio",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1168526316",
+      "url": "https://www.cosmos.so/e/1168526316",
+      "source": "cosmos",
+      "by": "Unografik",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-786098267",
+      "url": "https://www.cosmos.so/e/786098267",
+      "source": "cosmos",
+      "by": "Dn Sc",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1417074162",
+      "url": "https://www.cosmos.so/e/1417074162",
+      "source": "cosmos",
+      "by": "Stephen Kelman",
+      "media": "video",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-95042970",
+      "url": "https://www.cosmos.so/e/95042970",
+      "source": "cosmos",
+      "by": "The Brand Identity",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-576763340",
+      "url": "https://www.cosmos.so/e/576763340",
+      "source": "cosmos",
+      "by": "Oleksandr Lykhohrai",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1113259399",
+      "url": "https://www.cosmos.so/e/1113259399",
+      "source": "cosmos",
+      "by": "Chengxi Li",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1264805321",
+      "url": "https://www.cosmos.so/e/1264805321",
+      "source": "cosmos",
+      "by": "Bhavna Soni",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-149203412",
+      "url": "https://www.cosmos.so/e/149203412",
+      "source": "cosmos",
+      "by": "Sarang",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1387734496",
+      "url": "https://www.cosmos.so/e/1387734496",
+      "source": "cosmos",
+      "by": "CoType Foundry",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1136502896",
+      "url": "https://www.cosmos.so/e/1136502896",
+      "source": "cosmos",
+      "by": "Max",
+      "media": "video",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-403885538",
+      "url": "https://www.cosmos.so/e/403885538",
+      "source": "cosmos",
+      "by": "UNSTATED",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-628704732",
+      "url": "https://www.cosmos.so/e/628704732",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-72688616",
+      "url": "https://www.cosmos.so/e/72688616",
+      "source": "cosmos",
+      "by": "Moonsight Fintech Design Partner",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-553674614",
+      "url": "https://www.cosmos.so/e/553674614",
+      "source": "cosmos",
+      "by": "ayushx99_",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-517125727",
+      "url": "https://www.cosmos.so/e/517125727",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1393487591",
+      "url": "https://www.cosmos.so/e/1393487591",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-394020991",
+      "url": "https://www.cosmos.so/e/394020991",
+      "source": "cosmos",
+      "by": "Studio SizeS",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1020761973",
+      "url": "https://www.cosmos.so/e/1020761973",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1100294613",
+      "url": "https://www.cosmos.so/e/1100294613",
+      "source": "cosmos",
+      "by": "Typografische Type Foundry",
+      "media": "image",
+      "cluster": "swiss",
+      "tags": [
+        "swiss",
+        "grid",
+        "type-led",
+        "poster"
+      ],
+      "found_via": "swiss poster typography minimal",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-689301099",
+      "url": "https://www.cosmos.so/e/689301099",
+      "source": "cosmos",
+      "by": "mrbenleedham",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-358945067",
+      "url": "https://www.cosmos.so/e/358945067",
+      "source": "cosmos",
+      "by": "Stephen Kelman",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-600283150",
+      "url": "https://www.cosmos.so/e/600283150",
+      "source": "cosmos",
+      "by": "Brylie Wilson",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-322319066",
+      "url": "https://www.cosmos.so/e/322319066",
+      "source": "cosmos",
+      "by": "Brylie Wilson",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1277706287",
+      "url": "https://www.cosmos.so/e/1277706287",
+      "source": "cosmos",
+      "by": "louiselacan_design",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-689397437",
+      "url": "https://www.cosmos.so/e/689397437",
+      "source": "cosmos",
+      "by": "Aguzman",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-396102942",
+      "url": "https://www.cosmos.so/e/396102942",
+      "source": "cosmos",
+      "by": "Stephen Kelman",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-286550636",
+      "url": "https://www.cosmos.so/e/286550636",
+      "source": "cosmos",
+      "by": "Editorial Grid",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-645815156",
+      "url": "https://www.cosmos.so/e/645815156",
+      "source": "cosmos",
+      "by": "vadik",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-89034038",
+      "url": "https://www.cosmos.so/e/89034038",
+      "source": "cosmos",
+      "by": "Designare",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-483065214",
+      "url": "https://www.cosmos.so/e/483065214",
+      "source": "cosmos",
+      "by": "elena_chettt",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-138389808",
+      "url": "https://www.cosmos.so/e/138389808",
+      "source": "cosmos",
+      "by": "Rongrong Wongrattananon",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-423311333",
+      "url": "https://www.cosmos.so/e/423311333",
+      "source": "cosmos",
+      "by": "siizdesign",
+      "media": "video",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1278692145",
+      "url": "https://www.cosmos.so/e/1278692145",
+      "source": "cosmos",
+      "by": "Alex Tkachev",
+      "media": "video",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-451663091",
+      "url": "https://www.cosmos.so/e/451663091",
+      "source": "cosmos",
+      "by": "Stephen Kelman",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1549007718",
+      "url": "https://www.cosmos.so/e/1549007718",
+      "source": "cosmos",
+      "by": "Oliver Gareis, TypoMonday Club",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1665450841",
+      "url": "https://www.cosmos.so/e/1665450841",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1796695994",
+      "url": "https://www.cosmos.so/e/1796695994",
+      "source": "cosmos",
+      "by": "Seba",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-204560149",
+      "url": "https://www.cosmos.so/e/204560149",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1077204451",
+      "url": "https://www.cosmos.so/e/1077204451",
+      "source": "cosmos",
+      "by": "astroexodus",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-816830325",
+      "url": "https://www.cosmos.so/e/816830325",
+      "source": "cosmos",
+      "by": "louiselacan_design",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-518823029",
+      "url": "https://www.cosmos.so/e/518823029",
+      "source": "cosmos",
+      "by": "Alex Tkachev",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-174691265",
+      "url": "https://www.cosmos.so/e/174691265",
+      "source": "cosmos",
+      "by": "Stephen Kelman",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1534217637",
+      "url": "https://www.cosmos.so/e/1534217637",
+      "source": "cosmos",
+      "by": "Stephen Kelman",
+      "media": "image",
+      "cluster": "editorial-grid",
+      "tags": [
+        "editorial",
+        "grid",
+        "layout"
+      ],
+      "found_via": "editorial typography layout grid",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1054309837",
+      "url": "https://www.cosmos.so/e/1054309837",
+      "source": "cosmos",
+      "by": "Info Loker Magang/Internship",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1147415355",
+      "url": "https://www.cosmos.so/e/1147415355",
+      "source": "cosmos",
+      "by": "TADAAA!",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-954904060",
+      "url": "https://www.cosmos.so/e/954904060",
+      "source": "cosmos",
+      "by": "The Studio Collective",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-268679038",
+      "url": "https://www.cosmos.so/e/268679038",
+      "source": "cosmos",
+      "by": "The Better Projects",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-2026147862",
+      "url": "https://www.cosmos.so/e/2026147862",
+      "source": "cosmos",
+      "by": "DESIGNERBRIEFS",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-315225114",
+      "url": "https://www.cosmos.so/e/315225114",
+      "source": "cosmos",
+      "by": "Logga Studio",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-565660844",
+      "url": "https://www.cosmos.so/e/565660844",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1451296602",
+      "url": "https://www.cosmos.so/e/1451296602",
+      "source": "cosmos",
+      "by": "wxz",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-961202204",
+      "url": "https://www.cosmos.so/e/961202204",
+      "source": "cosmos",
+      "by": "NNGroup",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-333468443",
+      "url": "https://www.cosmos.so/e/333468443",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1769585128",
+      "url": "https://www.cosmos.so/e/1769585128",
+      "source": "cosmos",
+      "by": null,
+      "media": "video",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1472459406",
+      "url": "https://www.cosmos.so/e/1472459406",
+      "source": "cosmos",
+      "by": "Pithadiya Meet",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1121774649",
+      "url": "https://www.cosmos.so/e/1121774649",
+      "source": "cosmos",
+      "by": null,
+      "media": "video",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-710392890",
+      "url": "https://www.cosmos.so/e/710392890",
+      "source": "cosmos",
+      "by": "THE OFFSITE",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1514104634",
+      "url": "https://www.cosmos.so/e/1514104634",
+      "source": "cosmos",
+      "by": "Miuralo",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-724057585",
+      "url": "https://www.cosmos.so/e/724057585",
+      "source": "cosmos",
+      "by": "jonscott1234",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1353107420",
+      "url": "https://www.cosmos.so/e/1353107420",
+      "source": "cosmos",
+      "by": "Godfrey Dadich Partners",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1708405704",
+      "url": "https://www.cosmos.so/e/1708405704",
+      "source": "cosmos",
+      "by": "Code and Theory",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1960455051",
+      "url": "https://www.cosmos.so/e/1960455051",
+      "source": "cosmos",
+      "by": "Kyle Anthony Miller",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-734165124",
+      "url": "https://www.cosmos.so/e/734165124",
+      "source": "cosmos",
+      "by": "MOUTHWASH Studio",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1357901216",
+      "url": "https://www.cosmos.so/e/1357901216",
+      "source": "cosmos",
+      "by": "Enviral",
+      "media": "video",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-636865155",
+      "url": "https://www.cosmos.so/e/636865155",
+      "source": "cosmos",
+      "by": "Anastasia Kudrina",
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1141954811",
+      "url": "https://www.cosmos.so/e/1141954811",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "hiring-post",
+      "tags": [
+        "open-ask",
+        "hiring",
+        "post"
+      ],
+      "found_via": "hiring poster typography",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-811567315",
+      "url": "https://www.cosmos.so/e/811567315",
+      "source": "cosmos",
+      "by": "Klikkenthéke",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1127144119",
+      "url": "https://www.cosmos.so/e/1127144119",
+      "source": "cosmos",
+      "by": "VLADYSLAV TITARENKO",
+      "media": "video",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1944181470",
+      "url": "https://www.cosmos.so/e/1944181470",
+      "source": "cosmos",
+      "by": "Martin Briceño",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-537039270",
+      "url": "https://www.cosmos.so/e/537039270",
+      "source": "cosmos",
+      "by": "Chiara Mensa",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-269928142",
+      "url": "https://www.cosmos.so/e/269928142",
+      "source": "cosmos",
+      "by": "Alex Tkachev",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-653648202",
+      "url": "https://www.cosmos.so/e/653648202",
+      "source": "cosmos",
+      "by": "LAUNCH READY STUDIO",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1975081955",
+      "url": "https://www.cosmos.so/e/1975081955",
+      "source": "cosmos",
+      "by": null,
+      "media": "video",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1516345657",
+      "url": "https://www.cosmos.so/e/1516345657",
+      "source": "cosmos",
+      "by": null,
+      "media": "video",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1878949508",
+      "url": "https://www.cosmos.so/e/1878949508",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-559087868",
+      "url": "https://www.cosmos.so/e/559087868",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1286625605",
+      "url": "https://www.cosmos.so/e/1286625605",
+      "source": "cosmos",
+      "by": "Alex Tkachev",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1813225028",
+      "url": "https://www.cosmos.so/e/1813225028",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1969287973",
+      "url": "https://www.cosmos.so/e/1969287973",
+      "source": "cosmos",
+      "by": "Anatolii Dmitrienko",
+      "media": "video",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1791891355",
+      "url": "https://www.cosmos.so/e/1791891355",
+      "source": "cosmos",
+      "by": null,
+      "media": "video",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1705923798",
+      "url": "https://www.cosmos.so/e/1705923798",
+      "source": "cosmos",
+      "by": "Alex Tkachev",
+      "media": "video",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1237432139",
+      "url": "https://www.cosmos.so/e/1237432139",
+      "source": "cosmos",
+      "by": "Doing Me Doing You",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1343249947",
+      "url": "https://www.cosmos.so/e/1343249947",
+      "source": "cosmos",
+      "by": null,
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1532867041",
+      "url": "https://www.cosmos.so/e/1532867041",
+      "source": "cosmos",
+      "by": "Stephanie Careddu",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1733508314",
+      "url": "https://www.cosmos.so/e/1733508314",
+      "source": "cosmos",
+      "by": "Jon Woods",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1968631216",
+      "url": "https://www.cosmos.so/e/1968631216",
+      "source": "cosmos",
+      "by": "The Studio Chicago",
+      "media": "video",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1333300856",
+      "url": "https://www.cosmos.so/e/1333300856",
+      "source": "cosmos",
+      "by": "Alex Tkachev",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-2124809447",
+      "url": "https://www.cosmos.so/e/2124809447",
+      "source": "cosmos",
+      "by": "matuvu",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-86472368",
+      "url": "https://www.cosmos.so/e/86472368",
+      "source": "cosmos",
+      "by": "Fouroom",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    },
+    {
+      "id": "cosmos-1437206091",
+      "url": "https://www.cosmos.so/e/1437206091",
+      "source": "cosmos",
+      "by": "danielamariaphoto",
+      "media": "image",
+      "cluster": "roster-site",
+      "tags": [
+        "roster",
+        "names-list",
+        "website"
+      ],
+      "found_via": "photographer agency website names list",
+      "added": "2026-12-11",
+      "status": "inbox",
+      "note": null
+    }
+  ]
+}

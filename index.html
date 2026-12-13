@@ -6099,6 +6099,9 @@ function BriefComposer({ secret, open, setOpen }) {
   const [picked, setPicked] = React.useState({});
   const [result, setResult] = React.useState(null);
   const [err, setErr] = React.useState('');
+  const [preview, setPreview] = React.useState(null);   // { key, items: [{email,name,subject,body,html}] }
+  const [pv, setPv] = React.useState(0);                // which recipient is shown
+  const [previewing, setPreviewing] = React.useState(false);
   const ref = React.useRef(null);
 
   React.useEffect(() => { if (open && ref.current) ref.current.focus(); }, [open]);
@@ -6121,19 +6124,54 @@ function BriefComposer({ secret, open, setOpen }) {
   };
 
   const chosen = draft ? draft.matches.filter((m) => picked[m.email]) : [];
+  const pickKey = chosen.map((m) => m.email).sort().join(',');
+  const previewFresh = preview && preview.key === pickKey;
+
+  const briefPayload = () => ({
+    brief: [brief.summary, brief.mustHaves.length ? `Must have: ${brief.mustHaves.join('; ')}` : ''].filter(Boolean).join('\n'),
+    title: brief.title, timing: brief.timing, budget: brief.budget,
+    recipients: chosen.map((m) => m.email),
+  });
+
+  const runPreview = async () => {
+    if (!chosen.length) return;
+    setErr(''); setPreviewing(true);
+    try {
+      const r = await fetch('/api/fire-brief', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
+        body: JSON.stringify({ ...briefPayload(), dryRun: true }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'preview failed');
+      const items = (j.results || []).filter((x) => x.dryRun && x.html);
+      if (!items.length) throw new Error('no emails came back to preview');
+      setPreview({ key: pickKey, items }); setPv(0);
+    } catch (e) { setErr(e.message); }
+    finally { setPreviewing(false); }
+  };
+  const editPv = (k) => (e) => {
+    const items = preview.items.map((it, i) => i === pv ? { ...it, [k]: e.target.value } : it);
+    setPreview({ ...preview, items });
+  };
+  // Show edits in the rendered email: swap the body block in the server's html.
+  const escapeText = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const shownHtml = previewFresh && preview.items[pv]
+    ? preview.items[pv].html.replace(/<div style="white-space:pre-wrap;">[\s\S]*?<\/div>/, () => `<div style="white-space:pre-wrap;">${escapeText(preview.items[pv].body)}</div>`)
+    : '';
 
   const send = async () => {
     if (!chosen.length) return;
-    if (!window.confirm(`Send this brief to ${chosen.length} ${chosen.length === 1 ? 'person' : 'people'}? Each gets a short note built from your summary, with yes / not now buttons.`)) return;
+    const what = previewFresh ? 'the emails you previewed' : 'a short note built from your summary, with yes / not now buttons';
+    if (!window.confirm(`Send this brief to ${chosen.length} ${chosen.length === 1 ? 'person' : 'people'}? Each gets ${what}. You get one copy.`)) return;
     setErr(''); setStage('sending');
     try {
       const r = await fetch('/api/fire-brief', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
         body: JSON.stringify({
-          brief: [brief.summary, brief.mustHaves.length ? `Must have: ${brief.mustHaves.join('; ')}` : ''].filter(Boolean).join('\n'),
-          title: brief.title, timing: brief.timing, budget: brief.budget,
-          recipients: chosen.map((m) => m.email),
+          ...briefPayload(),
+          ...(previewFresh ? { drafts: preview.items.map((it) => ({ email: it.email, subject: it.subject, body: it.body })) } : {}),
         }),
       });
       const j = await r.json();
@@ -6142,7 +6180,7 @@ function BriefComposer({ secret, open, setOpen }) {
     } catch (e) { setErr(e.message); setStage('review'); }
   };
 
-  const reset = () => { setRaw(''); setDraft(null); setBrief(null); setPicked({}); setResult(null); setErr(''); setStage('paste'); };
+  const reset = () => { setRaw(''); setDraft(null); setBrief(null); setPicked({}); setResult(null); setErr(''); setPreview(null); setStage('paste'); };
   const set = (k) => (e) => setBrief({ ...brief, [k]: e.target.value });
 
   const label = { fontFamily: GM, fontSize: 10, letterSpacing: '0.1em', color: C.soft, textTransform: 'uppercase', display: 'block', marginBottom: 4 };
@@ -6215,11 +6253,41 @@ function BriefComposer({ secret, open, setOpen }) {
               </div>
             </label>
           ))}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16 }}>
+          {previewFresh && preview.items[pv] && (
+            <div style={{ marginTop: 20, border: `1px solid ${C.rule}`, background: C.paper }}>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '10px 12px', borderBottom: `1px solid ${C.rule}` }}>
+                {preview.items.map((it, i) => (
+                  <button key={it.email} type="button" onClick={() => setPv(i)}
+                    style={{ fontFamily: GM, fontSize: 10, padding: '5px 9px', borderRadius: 2, cursor: 'pointer', border: `1px solid ${i === pv ? C.ink : C.rule}`, background: i === pv ? C.ink : '#fff', color: i === pv ? C.cream : C.ink }}>
+                    {(it.name || it.email).split(' ')[0]}
+                  </button>
+                ))}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 0 }}>
+                <div style={{ padding: 14, borderRight: `1px solid ${C.rule}` }}>
+                  <span style={label}>to</span>
+                  <p style={{ fontFamily: GM, fontSize: 11, margin: '0 0 12px' }}>{preview.items[pv].name} &lt;{preview.items[pv].email}&gt;</p>
+                  <span style={label}>subject</span>
+                  <input value={preview.items[pv].subject} onChange={editPv('subject')} style={{ ...field, marginBottom: 12 }} />
+                  <span style={label}>email</span>
+                  <textarea value={preview.items[pv].body} onChange={editPv('body')} rows={11} style={{ ...field, lineHeight: 1.6, resize: 'vertical' }} />
+                  <p style={{ fontFamily: GM, fontSize: 10, color: C.soft, margin: '8px 0 0' }}>edits are what gets sent. the yes / not now buttons are added to every email.</p>
+                </div>
+                <iframe title="email preview" srcDoc={shownHtml} sandbox="" style={{ width: '100%', height: 520, border: 0, background: '#f4ede2' }} />
+              </div>
+            </div>
+          )}
+          {preview && !previewFresh && (
+            <p style={{ fontFamily: GM, fontSize: 10, color: '#C87C18', margin: '12px 0 0' }}>you changed the shortlist since the preview. preview again, or send and fresh emails get written.</p>
+          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16, flexWrap: 'wrap' }}>
+            <button onClick={runPreview} disabled={!chosen.length || previewing || stage === 'sending'} style={{ ...btn(false), opacity: (!chosen.length || previewing) ? 0.5 : 1 }}>
+              {previewing ? 'writing emails…' : previewFresh ? 'preview again' : 'preview email'}
+            </button>
             <button onClick={send} disabled={!chosen.length || stage === 'sending'} style={{ ...btn(true), opacity: (!chosen.length || stage === 'sending') ? 0.5 : 1 }}>
               {stage === 'sending' ? 'sending…' : `send to ${chosen.length} →`}
             </button>
-            <span style={{ fontFamily: GM, fontSize: 10, color: C.soft }}>replies land in "said yes" above</span>
+            <span style={{ fontFamily: GM, fontSize: 10, color: C.soft }}>you get a copy · replies land in "said yes" above</span>
           </div>
         </>
       )}
@@ -6227,7 +6295,7 @@ function BriefComposer({ secret, open, setOpen }) {
       {stage === 'sent' && result && (
         <div style={{ fontFamily: GM, fontSize: 12, lineHeight: 1.7 }}>
           <p style={{ color: result.failed ? '#C87C18' : '#3F7F4A', margin: '0 0 8px' }}>
-            ✓ sent to {result.sent}{result.failed ? ` · ${result.failed} failed` : ''}
+            ✓ sent to {result.sent}{result.failed ? ` · ${result.failed} failed` : ''}{result.copied ? ` · copy sent to ${result.copiedTo}` : ' · no copy sent (ADMIN_EMAIL not set)'}
           </p>
           {result.failed > 0 && (
             <ul style={{ margin: '0 0 8px', paddingLeft: 16, color: '#c0392b', fontSize: 11 }}>

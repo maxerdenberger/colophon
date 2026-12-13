@@ -58,6 +58,7 @@ The board does NOT:
 | `social/context.md` | Product TL;DR for the agents. |
 | `social/voice/` | Tone, motifs, platforms, banned. |
 | `social/founder-notes.md` | CEO notes log (auto-maintained by Chair). |
+| `social/refs/` | Permanent reference index (`index.json`). Read pinned + north-star refs before drafting visuals. |
 | `social/planning/` | Weekly slate drafts and notes. |
 | `social/post-mortems/` | Performance reviews. |
 | `social/.tokens` | Gitignored; holds SOCIAL_POST_TOKEN. |

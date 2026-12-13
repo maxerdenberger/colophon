@@ -17,7 +17,12 @@
 //     recipients?: string[] — exact emails to send to, in order. Skips
 //                            ranking: what the admin picked is what sends.
 //     title?:   string   — short role headline for the brief log
-//     dryRun?:  boolean  — skip send + stamp, just return what would fire
+//     dryRun?:  boolean  — skip send + stamp; returns each email (subject,
+//                          text, html with inert buttons) for preview
+//     drafts?:  [{ email, subject, body }] — send these exact emails (from a
+//                          preview, possibly edited) instead of drafting anew
+//   Every real send also mails ONE copy to ADMIN_EMAIL: who got it and
+//   what each email said.
 //   }
 //
 // Returns:
@@ -73,6 +78,11 @@ export default async function handler(req, res) {
   const title        = String(body.title  || '').trim();
   const recipients   = Array.isArray(body.recipients)
     ? body.recipients.map((e) => String(e || '').trim().toLowerCase()).filter(Boolean).slice(0, 40)
+    : [];
+  const givenDrafts  = Array.isArray(body.drafts)
+    ? body.drafts
+        .map((d) => ({ email: String(d && d.email || '').trim().toLowerCase(), subject: String(d && d.subject || '').trim().slice(0, 200), body: String(d && d.body || '').trim().slice(0, 4000) }))
+        .filter((d) => d.email && d.subject && d.body)
     : [];
 
   if (!brief) return res.status(400).json({ error: 'missing brief' });
@@ -206,8 +216,14 @@ Return strictly JSON, nothing else:
   // Soft-availability tone: brand redacted, discipline + timeline shared.
   // Replies come back to bench@colophon.contact.
   let drafts = [];
+  const rankedEmails = new Set(ranked.map((c) => c.email.trim().toLowerCase()));
+  if (givenDrafts.length) {
+    // From a preview: send exactly what Max saw (only to people in this send)
+    drafts = givenDrafts.filter((d) => rankedEmails.has(d.email))
+      .map((d) => ({ ...d, email: ranked.find((c) => c.email.trim().toLowerCase() === d.email).email }));
+  }
 
-  if (aiConfigured()) {
+  if (!drafts.length && aiConfigured()) {
     try {
       const mini = ranked.map((c) => ({
         email: c.email,
@@ -227,8 +243,8 @@ Rules:
 - One sentence: "We think you'd be a great match for a project we're staffing" + one specific detail about the project (no brand name)
 - One sentence on timing if provided
 - Tell them: "If you're open, respond within 5 hours to be put in front of the hiring manager."
-- Close: "— Colophon"
-- No exclamation marks, no marketing language, direct and professional
+- Close with a line that just says: Colophon
+- No exclamation marks, no em dashes, no marketing language, direct and professional
 
 Creatives (JSON):
 ${JSON.stringify(mini)}
@@ -243,19 +259,21 @@ Return strictly JSON, nothing else:
 
   // Template fallback — one per creative
   if (!drafts.length) {
-    const excerpt = brief.length > 100 ? brief.slice(0, 97) + '…' : brief;
+    // First sentence of the brief, never cut mid-word
+    const first = (brief.match(/^[\s\S]*?[.!?](\s|$)/) || [brief])[0].trim();
+    const excerpt = (first.length <= 240 ? first : first.slice(0, 240).replace(/\s+\S*$/, '') + '…').replace(/[.!?]$/, '').replace(/^A /, 'a ');
     drafts = ranked.map((c) => {
       const first = (c.name || '').split(' ')[0] || 'there';
       return {
         email:   c.email,
-        subject: `We think you'd be a great match — ${c.discipline || 'creative'} project`,
+        subject: `A ${c.discipline || 'creative'} project that fits you`,
         body:    [
           `Hey ${first},`,
           '',
-          `We think you'd be a great match for a project we're staffing — ${excerpt}${timing ? '. Timing: ' + timing : ''}.`,
+          `We think you'd be a great match for a project we're staffing: ${excerpt}${timing ? '. Timing: ' + timing : ''}.`,
           '',
           `If you're open, respond within 5 hours to be put in front of the hiring manager.`,
-          '\n— Colophon',
+          '\nColophon',
         ].join('\n'),
       };
     });
@@ -263,6 +281,9 @@ Return strictly JSON, nothing else:
 
   // Response links are rendered as buttons in HTML; keep plain-text fallback
   for (const d of drafts) {
+    d.body = String(d.body).replace(/\u2014/g, ',').replace(/ ,/g, ',');   // no em dashes, ever
+    d.subject = String(d.subject).replace(/\s*\u2014\s*/g, ': ');
+    d.plain = d.body;                       // what Max reads and edits in the preview
     const links = responseLinks(d.email, briefId);
     d._links = links; // stored for HTML template; not appended to plain text body
     d.body += `\n\n---\nyes, I'm open:     ${links.yes}\nnot right now:    ${links.no}`;
@@ -284,7 +305,12 @@ Return strictly JSON, nothing else:
     }
 
     if (dryRun) {
-      results.push({ email: c.email, name: c.name, dryRun: true, subject: draft.subject, score: c.score });
+      results.push({
+        email: c.email, name: c.name, dryRun: true, score: c.score,
+        subject: draft.subject,
+        body: draft.plain,                                   // editable text
+        html: wrapHtml(draft.body, { yes: '#', no: '#' }),   // inert buttons: a preview click must not count as a reply
+      });
       continue;
     }
 
@@ -319,7 +345,44 @@ Return strictly JSON, nothing else:
 
   const sent   = results.filter((x) => x.id || x.dryRun).length;
   const failed = results.filter((x) => x.error).length;
-  return res.status(200).json({ ok: failed === 0, sent, failed, matched: ranked.length, matchMode, dryRun, briefId, results, ...(aiError ? { aiError } : {}) });
+
+  // One copy to Max per brief: who got it and exactly what each email said.
+  let copied = false;
+  const copyTo = process.env.ADMIN_EMAIL;
+  if (!dryRun && copyTo && results.some((x) => x.id)) {
+    try {
+      const sentTo = results.filter((x) => x.id);
+      const sections = sentTo.map((x) => {
+        const d = draftByEmail.get(x.email) || {};
+        return `<tr><td style="padding:22px 0;border-top:1px solid #ddd5c8;">
+          <div style="font-family:'IBM Plex Mono',Menlo,monospace;font-size:11px;letter-spacing:0.06em;color:#888580;text-transform:uppercase;margin:0 0 6px;">to ${escapeHtml(x.name || '')} &lt;${escapeHtml(x.email)}&gt;</div>
+          <div style="font-family:'IBM Plex Mono',Menlo,monospace;font-size:12px;color:#0d1014;margin:0 0 10px;">subject: ${escapeHtml(d.subject || '')}</div>
+          <div style="white-space:pre-wrap;font-family:Georgia,serif;font-size:15px;line-height:1.6;color:#0d1014;">${escapeHtml(d.plain || '')}</div>
+        </td></tr>`;
+      }).join('');
+      const failedList = results.filter((x) => x.error).map((x) => `${escapeHtml(x.name || x.email)}: ${escapeHtml(x.error)}`).join('<br>');
+      const html = `<!doctype html><html><body style="margin:0;background:#f4ede2;">
+        <div style="max-width:620px;margin:0 auto;padding:40px 24px;color:#0d1014;">
+          <div style="font-family:'Space Grotesk',Helvetica,Arial,sans-serif;font-weight:700;font-size:22px;letter-spacing:-0.02em;">colo<span style="color:#FF5100;">phon</span></div>
+          <p style="font-family:'IBM Plex Mono',Menlo,monospace;font-size:11px;letter-spacing:0.18em;color:#888580;text-transform:uppercase;margin:18px 0 6px;">your copy · brief sent</p>
+          <p style="font-family:Georgia,serif;font-size:20px;line-height:1.3;margin:0 0 6px;">${escapeHtml(title || brief.split('\n')[0].slice(0, 90))}</p>
+          <p style="font-family:'IBM Plex Mono',Menlo,monospace;font-size:12px;color:#3D3C38;margin:0 0 24px;">sent to ${sentTo.length}${failed ? ` · ${failed} failed` : ''}${timing ? ` · ${escapeHtml(timing)}` : ''} · ${escapeHtml(briefId)}</p>
+          <div style="font-family:Georgia,serif;font-size:14px;line-height:1.6;white-space:pre-wrap;background:#fbf8f2;padding:14px 16px;margin:0 0 8px;">${escapeHtml(brief)}</div>
+          ${failedList ? `<p style="font-family:'IBM Plex Mono',Menlo,monospace;font-size:12px;color:#c0392b;">${failedList}</p>` : ''}
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${sections}</table>
+          <p style="font-family:'IBM Plex Mono',Menlo,monospace;font-size:11px;color:#888580;margin:28px 0 0;">replies show up under "said yes" in admin.</p>
+        </div></body></html>`;
+      const text = [`Your copy: brief sent to ${sentTo.length}`, title, '', brief, '', ...sentTo.map((x) => { const d = draftByEmail.get(x.email) || {}; return `--- to ${x.name || ''} <${x.email}>\nsubject: ${d.subject}\n\n${d.plain}`; })].join('\n');
+      await resend.emails.send({
+        from: FROM, to: copyTo, replyTo: REPLY_TO,
+        subject: `[copy] ${title || 'brief'} · sent to ${sentTo.length}`,
+        text, html,
+        tags: [{ name: 'brief_id', value: briefId.slice(0, 80) }, { name: 'channel', value: 'admin-copy' }],
+      });
+      copied = true;
+    } catch { /* the sends went out; a failed copy must not fail the brief */ }
+  }
+  return res.status(200).json({ ok: failed === 0, sent, failed, matched: ranked.length, matchMode, dryRun, briefId, copied, copiedTo: copied ? copyTo : null, results, ...(aiError ? { aiError } : {}) });
 }
 
 function wrapHtml(text, links) {
