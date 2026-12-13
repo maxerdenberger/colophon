@@ -6209,6 +6209,12 @@ function BriefComposer({ secret, open, setOpen, onSent }) {
               AI unavailable ({draft.aiError}). Matches are keyword-based and the summary may still contain names. Check it before sending.
             </p>
           )}
+          {((draft.warnings || []).length > 0 || (draft.notes || []).length > 0) && (
+            <div style={{ fontFamily: GM, fontSize: 11, lineHeight: 1.6, color: '#B23A1E', background: 'rgba(178,58,30,0.07)', padding: '8px 10px', margin: '0 0 14px' }}>
+              {(draft.warnings || []).map((w, i) => <div key={'w' + i}>{w}</div>)}
+              {(draft.notes || []).length > 0 && <div style={{ color: C.soft }}>for you only: {draft.notes.join(' · ')}</div>}
+            </div>
+          )}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 12, marginBottom: 12 }}>
             <div><span style={label}>headline</span><input value={brief.title} onChange={set('title')} style={field} /></div>
             <div><span style={label}>what talent will read</span><textarea value={brief.summary} onChange={set('summary')} rows={4} style={{ ...field, lineHeight: 1.6, resize: 'vertical' }} /></div>
