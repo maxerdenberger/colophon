@@ -13,7 +13,8 @@
 //   H 7 Response  · I 8 Prior Availability · J 9 Brief ID
 
 import { google } from 'googleapis';
-import { readBench, } from './_utils/sheets-v2.js';
+import { readBench } from './_utils/sheets-v2.js';
+import { isAdmin } from './_utils/auth.js';
 import { readBriefSpecs } from './_utils/sheets.js';
 
 let _client;
@@ -38,8 +39,7 @@ export default async function handler(req, res) {
   }
 
   const auth     = req.headers.authorization || '';
-  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
-  if (auth !== `Bearer ${adminKey}`) {
+  if (!isAdmin(req)) {
     return res.status(401).json({ error: 'unauthorized' });
   }
 
@@ -103,8 +103,13 @@ export default async function handler(req, res) {
     b.sent++;
     if (p.openedAt) b.opened++;
     if (p.respondedAt) b.responded++;
-    if (/available/i.test(p.response)) b.yesCount++;
-    if (/booked/i.test(p.response)) b.noCount++;
+    // Replies are stored as the availability they picked
+    p.answer = !p.respondedAt ? 'waiting'
+      : /booked|waitlist|not right now|^no$/i.test(p.response) ? 'no' : 'yes';
+    const t0 = Date.parse(p.timestamp), t1 = Date.parse(p.respondedAt);
+    p.replyHours = Number.isFinite(t0) && Number.isFinite(t1) ? Math.max(0, Math.round((t1 - t0) / 36000) / 100) : null;
+    if (p.answer === 'yes') b.yesCount++;
+    if (p.answer === 'no') b.noCount++;
     b.rows.push(p);
   }
 
@@ -131,9 +136,13 @@ export default async function handler(req, res) {
   for (const b of briefs.values()) {
     b.rows.sort((a, z) => (a.timestamp > z.timestamp ? 1 : -1));
     b.responseRate = b.sent > 0 ? Math.round((b.responded / b.sent) * 100) : 0;
+    b.yesRate      = b.sent > 0 ? Math.round((b.yesCount  / b.sent) * 100) : 0;
+    b.waiting      = b.sent - b.responded;
+    const lat = b.rows.map((r) => r.replyHours).filter((h) => h != null).sort((x, y) => x - y);
+    b.medianReplyHours = lat.length ? (lat.length % 2 ? lat[(lat.length - 1) / 2] : (lat[lat.length / 2 - 1] + lat[lat.length / 2]) / 2) : null;
     b.openRate     = b.sent > 0 ? Math.round((b.opened   / b.sent) * 100) : 0;
     for (const r of b.rows) {
-      if (/available/i.test(r.response)) {
+      {
         const bench = benchByEmail.get((r.email || '').toLowerCase());
         if (bench) { r.portfolio = bench.portfolio; r.discipline = bench.discipline; r.hourlyRate = bench.hourlyRate; r.rateTier = bench.rateTier; }
       }
@@ -148,6 +157,8 @@ export default async function handler(req, res) {
     if (spec) {
       b.briefText = spec.brief;
       b.briefName = spec.name;
+      // The composer logs "title\n\nsummary"; the first line is the headline
+      b.title = spec.name || spec.brief.split('\n')[0].slice(0, 100);
       b.timing    = spec.timing;
       b.rates     = spec.rates;
     }
@@ -156,5 +167,13 @@ export default async function handler(req, res) {
   // Sort briefs newest first
   const sorted = [...briefs.values()].sort((a, z) => (a.firedAt > z.firedAt ? -1 : 1));
 
-  return res.status(200).json({ ok: true, briefs: sorted });
+  const tot = sorted.reduce((a, b) => ({ sent: a.sent + b.sent, responded: a.responded + b.responded, yes: a.yes + b.yesCount }), { sent: 0, responded: 0, yes: 0 });
+  const allLat = sorted.flatMap((b) => b.rows.map((r) => r.replyHours)).filter((h) => h != null).sort((x, y) => x - y);
+  const totals = {
+    briefs: sorted.length, ...tot,
+    responseRate: tot.sent ? Math.round(tot.responded / tot.sent * 100) : 0,
+    yesRate: tot.sent ? Math.round(tot.yes / tot.sent * 100) : 0,
+    medianReplyHours: allLat.length ? allLat[Math.floor(allLat.length / 2)] : null,
+  };
+  return res.status(200).json({ ok: true, totals, briefs: sorted });
 }
