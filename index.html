@@ -6073,6 +6073,7 @@ function TodayPanel({ secret, onCompose }) {
 function BriefComposer({ secret, open, setOpen, onSent }) {
   const [raw, setRaw] = React.useState('');
   const [stage, setStage] = React.useState('paste'); // paste | building | review | sending | sent
+  const [size, setSize] = React.useState(12);          // how many the agent shortlists
   const [draft, setDraft] = React.useState(null);
   const [brief, setBrief] = React.useState(null);
   const [picked, setPicked] = React.useState({});
@@ -6092,12 +6093,12 @@ function BriefComposer({ secret, open, setOpen, onSent }) {
       const r = await fetch('/api/brief-draft', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
-        body: JSON.stringify({ raw, topN: 12 }),
+        body: JSON.stringify({ raw, topN: size }),
       });
       const j = await r.json();
       if (!r.ok || !j.ok) throw new Error(j.error || 'failed');
       setDraft(j); setBrief(j.brief);
-      const p = {}; j.matches.slice(0, 8).forEach((m) => { p[m.email] = true; });
+      const p = {}; j.matches.forEach((m) => { p[m.email] = true; });
       setPicked(p); setStage('review');
     } catch (e) { setErr(e.message); setStage('paste'); }
   };
@@ -6185,7 +6186,16 @@ function BriefComposer({ secret, open, setOpen, onSent }) {
             <button onClick={build} disabled={stage === 'building'} style={{ ...btn(true), opacity: stage === 'building' ? 0.6 : 1 }}>
               {stage === 'building' ? 'reading the ask, finding talent…' : 'build brief + find talent →'}
             </button>
-            {stage === 'building' && <span style={{ fontFamily: GM, fontSize: 10, color: C.soft }}>about 20 seconds</span>}
+            {stage !== 'building' && (
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: GM, fontSize: 10, color: C.soft }}>
+                shortlist
+                {[12, 24, 40].map((n) => (
+                  <button key={n} type="button" onClick={() => setSize(n)}
+                    style={{ fontFamily: GM, fontSize: 10, padding: '6px 9px', borderRadius: 2, cursor: 'pointer', border: `1px solid ${size === n ? C.ink : C.rule}`, background: size === n ? C.ink : '#fff', color: size === n ? C.cream : C.ink }}>{n}</button>
+                ))}
+              </span>
+            )}
+            {stage === 'building' && <span style={{ fontFamily: GM, fontSize: 10, color: C.soft }}>{size > 12 ? 'about 30 seconds' : 'about 20 seconds'}</span>}
           </div>
         </>
       )}
@@ -6214,7 +6224,7 @@ function BriefComposer({ secret, open, setOpen, onSent }) {
             {draft.missing.length > 0 && <div style={{ color: '#C87C18' }}>worth asking the client: {draft.missing.join(' · ')}</div>}
           </div>
 
-          <p style={{ ...label, marginBottom: 8 }}>shortlist · {chosen.length} picked of {draft.matches.length} ({draft.pool} available on the bench)</p>
+          <p style={{ ...label, marginBottom: 8 }}>shortlist · {chosen.length} picked of {draft.matches.length} ({draft.pool} available on the bench) · <a href="#" onClick={(e) => { e.preventDefault(); const p = {}; draft.matches.forEach((m) => { p[m.email] = true; }); setPicked(p); }} style={{ color: C.soft }}>all</a> · <a href="#" onClick={(e) => { e.preventDefault(); setPicked({}); }} style={{ color: C.soft }}>none</a></p>
           {draft.matches.length === 0 && <p style={{ fontFamily: GM, fontSize: 11, color: C.soft }}>no clear fits on the bench for this one.</p>}
           {draft.matches.map((m) => (
             <label key={m.email} style={{ display: 'grid', gridTemplateColumns: '20px minmax(0,1fr) auto', gap: 10, alignItems: 'start', padding: '10px 0', borderBottom: `1px solid ${C.rule}`, cursor: 'pointer', opacity: picked[m.email] ? 1 : 0.55 }}>

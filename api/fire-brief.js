@@ -169,7 +169,7 @@ ${JSON.stringify(roster)}
 Return strictly JSON, nothing else:
 { "matches": [ { "id": "<email>", "score": 0-100, "reason": "<one short phrase>" } ] }`;
 
-      const parsed = await askJSON({ prompt, maxTokens: 2000 });
+      const parsed = await askJSON({ prompt, maxTokens: 4000, timeoutMs: 30000 });
       if (Array.isArray(parsed.matches) && parsed.matches.length) {
         const byEmail = new Map(candidates.map((c) => [c.email, c]));
         ranked = parsed.matches
@@ -252,7 +252,7 @@ ${JSON.stringify(mini)}
 Return strictly JSON, nothing else:
 { "drafts": [ { "email": "...", "subject": "...", "body": "..." } ] }`;
 
-      const parsed = await askJSON({ prompt: draftPrompt, maxTokens: 3000 });
+      const parsed = await askJSON({ prompt: draftPrompt, maxTokens: 9000, timeoutMs: 50000 });
       if (Array.isArray(parsed.drafts) && parsed.drafts.length) drafts = parsed.drafts;
     } catch (e) { aiError = aiError || e.message; }
   }

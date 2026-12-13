@@ -10,7 +10,7 @@
 //    reliably each person replies to pings break ties, so the shortlist
 //    favors people who will actually answer.
 //
-// POST { raw: string, topN?: number (default 12, max 30), rates?: ['$$','$$$'] }
+// POST { raw: string, topN?: number (default 12, max 40), rates?: ['$$','$$$'] }
 // ->   { ok, brief, redacted, missing, matches, matchMode, aiError? }
 
 import { readBench } from './_utils/sheets-v2.js';
@@ -49,7 +49,7 @@ export default async function handler(req, res) {
 
   const body = req.body || {};
   const raw = String(body.raw || '').trim();
-  const topN = Math.min(30, Math.max(1, Number(body.topN) || 12));
+  const topN = Math.min(40, Math.max(1, Number(body.topN) || 12));
   const rates = Array.isArray(body.rates) ? body.rates.filter(Boolean) : [];
   if (raw.length < 20) return res.status(400).json({ error: 'paste the brief text first' });
 
@@ -140,14 +140,15 @@ Return only JSON:
   if (aiConfigured() && candidates.length) {
     try {
       // Send the AI the most plausible 120 so the prompt stays small.
-      const pool = [...candidates].sort((a, b) => b._kw - a._kw).slice(0, 120);
+      const pool = [...candidates].sort((a, b) => b._kw - a._kw).slice(0, 160);
       const roster = pool.map((c) => ({
         id: c.email, name: c.name, disciplines: c.disciplines, clients: c.clients.slice(0, 5),
         yoe: c.yoe, rate: c.rate, availability: c.availability, team: c.isTeam || undefined,
         about: c.note.slice(0, 160), replies: fmtLatency(c.reliability.typicalHours),
       }));
       const out = await askJSON({
-        maxTokens: 2500,
+        maxTokens: 4000,
+        timeoutMs: 32000,
         system: 'You are Colophon\'s matching agent. You pick the freelancers a sharp human talent partner would call first.',
         prompt:
 `Brief:
@@ -156,7 +157,7 @@ ${JSON.stringify(brief)}
 Bench (${roster.length} people):
 ${JSON.stringify(roster)}
 
-Pick the best ${topN}. Judge craft fit first (disciplines, seniority, relevant clients and categories). Then prefer people who are available now and who reply quickly. Skip anyone who clearly does not fit, even if that leaves fewer than ${topN}.
+Pick the best ${topN}. Judge craft fit first (disciplines, seniority, relevant clients and categories). Then prefer people who are available now and who reply quickly. Fill the list with real fits: strong matches first, then solid adjacent ones (neighboring discipline or category). Only stop short of ${topN} if the rest clearly do not fit.
 
 Return only JSON:
 {"matches":[{"id":"<email>","score":0-100,"reason":"<under 12 words, specific to this brief>"}]}`,
