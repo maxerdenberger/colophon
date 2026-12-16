@@ -140,6 +140,12 @@ export default async function handler(req, res) {
   if (!isVercelCron && !isAdmin) {
     return res.status(401).json({ error: 'unauthorized' });
   }
+  // Without CRON_SECRET the x-vercel-cron header is the only signal, and
+  // anyone can send it. Until CRON_SECRET is set, accept header-only calls
+  // just inside the scheduled hour (vercel.json: 13:00 UTC).
+  if (!cronSecret && !isAdmin && new Date().getUTCHours() !== 13) {
+    return res.status(401).json({ error: 'unauthorized' });
+  }
 
   const dryRun = !!(req.query && req.query.dryRun === '1');
   const now = Date.now();
@@ -229,10 +235,13 @@ export default async function handler(req, res) {
         pingedThisRun: sent,
         pingFailures: failures.length,
       },
-      paused,
-      madeSelective,
-      pinged: batch.slice(0, 50).map((r) => ({ email: r.email, name: r.name, ageDays: Math.round(r.ageDays * 10) / 10 })),
-      failures: failures.slice(0, 12),
+      // Names and emails only go back to an admin caller, never to the cron.
+      ...(isAdmin ? {
+        paused,
+        madeSelective,
+        pinged: batch.slice(0, 50).map((r) => ({ email: r.email, name: r.name, ageDays: Math.round(r.ageDays * 10) / 10 })),
+        failures: failures.slice(0, 12),
+      } : {}),
     });
   } catch (err) {
     return res.status(500).json({
