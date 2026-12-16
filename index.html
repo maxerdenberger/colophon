@@ -119,7 +119,10 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #FAFAF8; -webkit-font-smoothing: antialiased; text-transform: lowercase; color: #0d0d0b; }
   #root { min-height: 100vh; }
-  ::placeholder { opacity: 0.72; font-style: italic; }
+  ::placeholder { font-style: italic; }
+  /* Placeholders take the field's own ink at 60%, so they stay readable on
+     every drawer tint (cream, green, yellow, pink, blue). */
+  input::placeholder, textarea::placeholder { color: currentColor !important; opacity: 0.6 !important; }
   /* Underline-only inputs: emphasize the bottom border on focus, no box. */
   input:focus, textarea:focus, select:focus { caret-color: #0d0d0b; }
   ::-webkit-scrollbar { width: 5px; }
