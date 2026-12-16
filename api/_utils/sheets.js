@@ -669,3 +669,42 @@ export async function getBenchFreshness() {
     stale: stale.sort(byAge),
   };
 }
+
+// ── Traffic ──────────────────────────────────────────────────────────────
+// One row per page view or event, written by /api/track and read by
+// /api/traffic. No names, emails or IPs: a random per-tab session id, the
+// path, the referrer host, the country Vercel reports, and device class.
+const TRAFFIC_TAB = 'Traffic';
+const TRAFFIC_HEADERS = ['Timestamp', 'Event', 'Path', 'Referrer', 'Source', 'Country', 'Device', 'Session'];
+let _trafficTabReady = false;
+export async function appendTraffic(rows) {
+  if (!process.env.SHEETS_SPREADSHEET_ID) throw new Error('SHEETS_SPREADSHEET_ID not configured');
+  if (!rows.length) return { appended: 0 };
+  const sheets = client();
+  if (!_trafficTabReady) {
+    await ensureTab(sheets, TRAFFIC_TAB, TRAFFIC_HEADERS);
+    _trafficTabReady = true;
+  }
+  await sheets.spreadsheets.values.append({
+    spreadsheetId: process.env.SHEETS_SPREADSHEET_ID,
+    range: `${TRAFFIC_TAB}!A:H`,
+    valueInputOption: 'RAW',
+    insertDataOption: 'INSERT_ROWS',
+    requestBody: { values: rows },
+  });
+  return { appended: rows.length };
+}
+
+export async function readTraffic() {
+  const sheets = client();
+  try {
+    const r = await sheets.spreadsheets.values.get({
+      spreadsheetId: process.env.SHEETS_SPREADSHEET_ID,
+      range: `${TRAFFIC_TAB}!A2:H`,
+    });
+    return r.data.values || [];
+  } catch (e) {
+    if (/Unable to parse range/i.test(e.message || '')) return [];
+    throw e;
+  }
+}

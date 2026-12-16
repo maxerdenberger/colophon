@@ -5088,6 +5088,94 @@ const SUNK_COSTS = {
 
 
 
+// Traffic: page views, visitors, referrers and funnel events from the
+// Traffic tab (written by /api/track). See api/traffic.js.
+function TrafficPanel({ secret }) {
+  const [days, setDays] = React.useState(30);
+  const [data, setData] = React.useState(null);
+  const [error, setError] = React.useState('');
+  React.useEffect(() => {
+    if (!secret) return;
+    setData(null); setError('');
+    fetch(`/api/traffic?days=${days}`, { headers: { Authorization: `Bearer ${secret}` } })
+      .then((r) => r.json())
+      .then((d) => { if (d.views) setData(d); else setError(d.error || 'failed'); })
+      .catch((e) => setError(e.message));
+  }, [secret, days]);
+
+  const lab = { fontFamily: GM, fontSize: 10, letterSpacing: '0.12em', color: C.soft, textTransform: 'uppercase', margin: 0 };
+  const big = { fontFamily: GS, fontWeight: 700, fontSize: 30, letterSpacing: '-0.03em', lineHeight: 1, margin: '6px 0 0' };
+  const Tile = ({ label, value, sub }) => (
+    <div style={{ borderTop: `1px solid ${C.ink}`, paddingTop: 10 }}>
+      <p style={lab}>{label}</p>
+      <p style={big}>{value}</p>
+      {sub && <p style={{ fontFamily: GM, fontSize: 10, color: C.soft, margin: '6px 0 0' }}>{sub}</p>}
+    </div>
+  );
+  const List = ({ title, items, empty }) => (
+    <div>
+      <p style={{ ...lab, marginBottom: 8 }}>{title}</p>
+      {(!items || !items.length) ? <p style={{ fontFamily: GM, fontSize: 11, color: C.soft }}>{empty || 'None yet.'}</p> :
+        items.map((it) => (
+          <div key={it.key} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontFamily: GM, fontSize: 11, padding: '5px 0', borderBottom: `1px solid ${C.rule}` }}>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.key}</span>
+            <span style={{ color: C.soft }}>{it.count}</span>
+          </div>
+        ))}
+    </div>
+  );
+  const max = data ? Math.max(1, ...data.series.map((d) => d.visitors)) : 1;
+  const ev = (data && data.funnel) || {};
+
+  return (
+    <div style={{ marginBottom: 32, borderTop: `1px solid ${C.rule}`, paddingTop: 24 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18, gap: 12 }}>
+        <div>
+          <p style={{ ...lab, marginBottom: 4 }}>Site</p>
+          <p style={{ fontFamily: GS, fontWeight: 700, fontSize: 20, letterSpacing: '-0.02em', margin: 0 }}>Traffic</p>
+        </div>
+        <div style={{ display: 'flex', gap: 6 }}>
+          {[7, 30, 90].map((n) => (
+            <button key={n} onClick={() => setDays(n)} style={{ fontFamily: GM, fontSize: 10, padding: '5px 9px', border: `1px solid ${C.ink}`, background: days === n ? C.ink : 'transparent', color: days === n ? C.cream : C.ink, cursor: 'pointer' }}>{n}d</button>
+          ))}
+        </div>
+      </div>
+      {error && <p style={{ fontFamily: GM, fontSize: 11, color: '#a83333' }}>{error}</p>}
+      {!data && !error && <p style={{ fontFamily: GM, fontSize: 11, color: C.soft }}>Loading…</p>}
+      {data && (
+        <>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 18, marginBottom: 22 }}>
+            <Tile label="Visitors today" value={data.visitors.today} sub={`${data.views.today} page views`} />
+            <Tile label="Visitors, 7 days" value={data.visitors.week} sub={`${data.views.week} page views`} />
+            <Tile label={`Visitors, ${data.days} days`} value={data.visitors.window} sub={`${data.views.window} page views`} />
+            <Tile label="Checkout starts" value={ev.checkout || 0} sub={`${data.conversion}% of visitors`} />
+            <Tile label="Applications" value={ev.apply || 0} sub={`${ev.brief || 0} concierge briefs`} />
+          </div>
+          <p style={{ ...lab, marginBottom: 8 }}>Visitors per day</p>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 70, marginBottom: 6 }}>
+            {data.series.map((d) => (
+              <div key={d.day} title={`${d.day}: ${d.visitors} visitors, ${d.views} views`}
+                style={{ flex: 1, background: d.visitors ? C.ink : C.rule, height: `${Math.max(2, (d.visitors / max) * 100)}%` }} />
+            ))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: GM, fontSize: 9, color: C.soft, marginBottom: 24 }}>
+            <span>{data.series[0] && data.series[0].day}</span><span>today</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 24 }}>
+            <List title="Top pages" items={data.pages} />
+            <List title="Where they came from" items={data.referrers} empty="Direct visits only so far." />
+            <List title="Countries" items={data.countries} />
+            <List title="Devices" items={data.devices} />
+          </div>
+          <p style={{ fontFamily: GM, fontSize: 10, color: C.soft, marginTop: 16 }}>
+            Counts real browsers only, not bots or your own visits. Tracking started Dec 16, 2026.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
 // Bench leaderboard: score = speed 40 + rate 25 + volume 15 + recency 20.
 // Speed is typical reply time (recent pings weighted). See api/bench-leaderboard.js.
 function BenchLeaderboard({ secret }) {
@@ -6605,6 +6693,9 @@ function AdminPage({ accent, setPage }) {
           const el = document.getElementById('compose'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }} /></AdminGuard>
 
+        {/* 1b. who's visiting */}
+        <AdminGuard name="traffic"><TrafficPanel secret={secret} /></AdminGuard>
+
         {/* 2. paste an ask, get a brief and a shortlist */}
         <AdminGuard name="new brief"><BriefComposer secret={secret} open={composeOpen} setOpen={setComposeOpen} onSent={() => setBriefsKey((k) => k + 1)} /></AdminGuard>
 
@@ -7676,6 +7767,58 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     }
   }
   setInterval(tick, 80);
+})();
+</script>
+<script>
+/* Traffic. One beacon per page view (including in-app route changes) and
+   per key action, to /api/track. Skipped on /admin and for the operator's
+   own browser (it holds the admin key). No names or emails are sent. */
+(function () {
+  try {
+    if (localStorage.getItem('colophon_admin_secret')) return;
+  } catch (e) {}
+  var sid;
+  try {
+    sid = sessionStorage.getItem('c_sid');
+    if (!sid) { sid = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('c_sid', sid); }
+  } catch (e) { sid = ''; }
+  var utm = '';
+  try { utm = new URLSearchParams(location.search).get('utm_source') || ''; } catch (e) {}
+  var firstRef = document.referrer || '';
+  function send(ev) {
+    if (location.pathname.indexOf('/admin') === 0) return;
+    var body = JSON.stringify({ e: ev, p: location.pathname, r: firstRef, s: sid, u: utm });
+    firstRef = '';
+    try {
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }));
+      else fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true });
+    } catch (e) {}
+  }
+  var lastPath = location.pathname;
+  send('view');
+  function onNav() {
+    if (location.pathname === lastPath) return;
+    lastPath = location.pathname;
+    send('view');
+  }
+  var push = history.pushState;
+  history.pushState = function () { var r = push.apply(this, arguments); setTimeout(onNav, 0); return r; };
+  window.addEventListener('popstate', onNav);
+  var f = window.fetch;
+  window.fetch = function (input, init) {
+    try {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      var method = (init && init.method) || 'GET';
+      if (method === 'POST') {
+        if (url.indexOf('/api/checkout') === 0) send('checkout');
+        else if (url.indexOf('formspree.io') !== -1) {
+          var b = (init && typeof init.body === 'string') ? init.body : '';
+          send(b.indexOf('concierge') !== -1 ? 'brief' : 'apply');
+        }
+      }
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
 })();
 </script>
 </body>
