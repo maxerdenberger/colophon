@@ -20,12 +20,13 @@ const REMIND_WINDOW_DAYS = 1;   // cron runs daily; window matches that
 const FROM = 'Colophon <noreply@colophon.contact>';
 
 export default async function handler(req, res) {
-  const cronAuth = req.headers['x-vercel-cron'] === '1' || (req.headers['user-agent'] || '').includes('vercel-cron');
-  if (!cronAuth) {
-    const auth = req.headers.authorization || '';
-    const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
-    if (auth !== `Bearer ${adminKey}`) return res.status(401).json({ error: 'unauthorized' });
-  }
+  // Not on the cron schedule. Runs only for an admin Bearer token, or for
+  // Vercel Cron once CRON_SECRET is set (Vercel then sends it as Bearer).
+  const auth = req.headers.authorization || '';
+  const adminKey = process.env.ADMIN_KEY || process.env.ADMIN_SECRET || globalThis.crypto.randomUUID();
+  const cronSecret = process.env.CRON_SECRET;
+  const ok = auth === `Bearer ${adminKey}` || (cronSecret && auth === `Bearer ${cronSecret}`);
+  if (!ok) return res.status(401).json({ error: 'unauthorized' });
   if (!process.env.STRIPE_SECRET_KEY) return res.status(501).json({ error: 'STRIPE_SECRET_KEY not set' });
   if (!process.env.RESEND_API_KEY)    return res.status(501).json({ error: 'RESEND_API_KEY not set' });
 
