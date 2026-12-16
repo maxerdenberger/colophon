@@ -39,9 +39,20 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: `unknown product: ${productKey}` });
     }
 
-    const unitAmount = typeof amount === 'number' && amount > 0
-      ? Math.round(amount * 100)
-      : catalog.amount;
+    // The browser may send a discounted price (filters + loyalty), but the
+    // deepest discount the site offers is 4 filters (40%) plus loyalty (10%
+    // of the rest), i.e. 54% of list. Anything below that floor, or a
+    // discount on concierge, is refused.
+    const MIN_SHARE = 0.54;
+    let unitAmount = catalog.amount;
+    if (amount !== undefined && amount !== null) {
+      const cents = Math.round(Number(amount) * 100);
+      const floor = Math.floor((catalog.amount * MIN_SHARE) / 100) * 100; // whole dollars, the client rounds
+      if (productKey === 'concierge' || !Number.isFinite(cents) || cents < floor || cents > catalog.amount * 3) {
+        return res.status(400).json({ error: 'invalid price' });
+      }
+      unitAmount = cents;
+    }
 
     // Origin: prefer the request's Origin header if it's on the allow-list,
     // then SITE_URL env var, otherwise the canonical domain.

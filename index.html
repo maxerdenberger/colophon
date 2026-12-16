@@ -4113,19 +4113,37 @@ function AccessPage({ accent, setPage }) {
 // ── CONCIERGE PAGE (pay-first → brief → confirmation) ─────────────────
 // Checkout is handled by /api/checkout — no static Payment Link needed.
 function ConciergePage({ accent, setPage, isDrawer = false }) {
-  // stage: 'pay' | 'brief' | 'sent'
-  const [stage, setStage] = useState(() => {
+  // stage: 'verifying' | 'pay' | 'brief' | 'sent'
+  // The brief form only opens once Stripe confirms the checkout session
+  // was paid (/api/concierge-verify). ?paid=1 alone no longer unlocks it.
+  const [sessionId, setSessionId] = useState(() => {
     try {
       const url = new URLSearchParams(window.location.search);
-      if (url.get('paid') === '1') {
-        localStorage.setItem('concierge_paid', '1');
-        // Strip the query so refresh doesn't re-trigger
-        window.history.replaceState({}, '', window.location.pathname);
-        return 'brief';
-      }
-      return localStorage.getItem('concierge_paid') === '1' ? 'brief' : 'pay';
-    } catch { return 'pay'; }
+      const fromUrl = url.get('session_id');
+      if (fromUrl) return fromUrl;
+      return localStorage.getItem('concierge_session') || '';
+    } catch { return ''; }
   });
+  const [stage, setStage] = useState(() => (sessionId ? 'verifying' : 'pay'));
+  useEffect(() => {
+    if (stage !== 'verifying' || !sessionId) return;
+    let live = true;
+    fetch('/api/concierge-verify?session_id=' + encodeURIComponent(sessionId))
+      .then((r) => r.json())
+      .then((j) => {
+        if (!live) return;
+        try {
+          localStorage.removeItem('concierge_paid');
+          if (j && j.paid) localStorage.setItem('concierge_session', sessionId);
+          else localStorage.removeItem('concierge_session');
+          const url = new URLSearchParams(window.location.search);
+          if (url.get('paid') || url.get('session_id')) window.history.replaceState({}, '', window.location.pathname);
+        } catch {}
+        setStage(j && j.paid ? 'brief' : 'pay');
+      })
+      .catch(() => { if (live) setStage('pay'); });
+    return () => { live = false; };
+  }, [stage, sessionId]);
   const [submitting, setSubmitting] = useState(false);
   const [submitErr, setSubmitErr] = useState('');
   const [sentSummary, setSentSummary] = useState(null);
@@ -4143,6 +4161,7 @@ function ConciergePage({ accent, setPage, isDrawer = false }) {
       timing:  fd.get('timing'),
       budget:  fd.get('budget'),
       aiSavvy: fd.get('aiSavvy'),
+      stripeSession: sessionId,
       source:  'concierge-brief',
       _subject: 'concierge brief',
     };
@@ -4163,7 +4182,7 @@ function ConciergePage({ accent, setPage, isDrawer = false }) {
   };
 
   if (stage === 'sent') {
-    try { localStorage.removeItem('concierge_paid'); } catch {}
+    try { localStorage.removeItem('concierge_paid'); localStorage.removeItem('concierge_session'); } catch {}
     const s = sentSummary || {};
     const briefExcerpt = (s.brief || '').slice(0, 320);
     return (
@@ -4223,6 +4242,13 @@ function ConciergePage({ accent, setPage, isDrawer = false }) {
       setPayErr(ex.message || 'checkout failed');
     }
   };
+
+  if (stage === 'verifying') {
+    return (
+      <div style={{ background: isDrawer ? 'transparent' : C.cream, color: C.ink, padding: isDrawer ? '40px' : '52px 40px 80px' }}>
+        <p style={{ fontFamily: GM, fontSize: 11, color: C.soft, letterSpacing: '0.08em', maxWidth: 640, margin: '0 auto' }}>confirming your payment…</p>
+      </div>);
+  }
 
   if (stage === 'pay') {
     return (
