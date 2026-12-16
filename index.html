@@ -119,7 +119,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #FAFAF8; -webkit-font-smoothing: antialiased; text-transform: lowercase; color: #0d0d0b; }
   #root { min-height: 100vh; }
-  ::placeholder { opacity: 0.45; font-style: italic; }
+  ::placeholder { opacity: 0.72; font-style: italic; }
   /* Underline-only inputs: emphasize the bottom border on focus, no box. */
   input:focus, textarea:focus, select:focus { caret-color: #0d0d0b; }
   ::-webkit-scrollbar { width: 5px; }
@@ -2249,10 +2249,10 @@ function Footer({ accent, setPage }) {
 // Hero label rotation. Picked once per page load, used everywhere the
 // hero pill renders. Avoids "CPH" (unclear) and "senior" (per direction).
 const HERO_LABELS = [
-  'the most creative freelancers, available now.',
-  'a living directory of the top freelance creatives.',
-  'the top 1% of freelance talent — reachable, by referral.',
-  'the best independent creatives, on one page.',
+  "Top freelancers, organized by who's available now.",
+  'A living directory of the top freelance creatives.',
+  'The top 1% of freelance talent, reachable by referral.',
+  'The best independent creatives, on one page.',
 ];
 
 function HomePage({ setPage, accent, variant, activeFilters, onRowClick, onHoverChange }) {
@@ -3659,8 +3659,8 @@ function UnlockedBenchTable({ accent, preview, setPage, buyerTags = [], sessionF
 // session token doesn't stop the admin from viewing it.
 // ── ACTIVATE PAGE ─────────────────────────────────────────────────────────
 // Final gate after approval. Welcome email links here with email + HMAC
-// token. Three peer refs + one buyer ref, all required. Submit hits
-// /api/activate which writes refs to the Referrals tab + flips
+// token. Two buyer refs required, up to three creatives optional. Submit
+// hits /api/activate which writes refs to the Referrals tab + flips
 // confirmed='yes' on their bench row → row goes public.
 function ActivatePage({ accent, setPage }) {
   const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
@@ -3668,27 +3668,30 @@ function ActivatePage({ accent, setPage }) {
   const token = params.get('token') || '';
   const email = (() => { try { return atob(decodeURIComponent(emailEnc)).toLowerCase(); } catch { return ''; } })();
 
+  const blankBuyer = { name: '', org: '', contact: '' };
+  const [buyers, setBuyers] = useState([{ ...blankBuyer }, { ...blankBuyer }]);
   const [creatives, setCreatives] = useState([
     { name: '', contact: '' },
     { name: '', contact: '' },
     { name: '', contact: '' },
   ]);
-  const [buyer, setBuyer] = useState({ name: '', org: '', contact: '' });
   const [stage, setStage] = useState('idle'); // idle | sending | done | error
   const [err, setErr] = useState('');
 
-  const setCreative = (i, field, value) => {
-    setCreatives((arr) => arr.map((c, j) => j === i ? { ...c, [field]: value } : c));
-  };
+  const setBuyer = (i, field, value) => setBuyers((arr) => arr.map((b, j) => j === i ? { ...b, [field]: value } : b));
+  const setCreative = (i, field, value) => setCreatives((arr) => arr.map((c, j) => j === i ? { ...c, [field]: value } : c));
 
-  const ready = email && token &&
-    creatives.every((c) => c.name.trim() && c.contact.trim()) &&
-    buyer.name.trim() && buyer.org.trim() && buyer.contact.trim().includes('@');
+  const buyerOk = (b) => b.name.trim() && b.org.trim() && b.contact.trim().includes('@');
+  const filledCreatives = creatives.filter((c) => c.name.trim() || c.contact.trim());
+  const creativesOk = filledCreatives.every((c) => c.name.trim() && c.contact.trim());
+  const ready = email && token && buyers.every(buyerOk) && creativesOk;
 
   const submit = async (e) => {
     e.preventDefault();
     if (!ready) {
-      setErr('all three peer referrals + one buyer (name + org + email) required.');
+      setErr(!buyers.every(buyerOk)
+        ? 'Both buyers need a name, company and email.'
+        : 'Each creative you add needs a name and an email or LinkedIn.');
       return;
     }
     setErr(''); setStage('sending');
@@ -3699,8 +3702,8 @@ function ActivatePage({ accent, setPage }) {
         body: JSON.stringify({
           email, token,
           refs: [
-            ...creatives.map((c) => ({ type: 'creative', name: c.name.trim(), contact: c.contact.trim() })),
-            { type: 'hirer', name: buyer.name.trim(), org: buyer.org.trim(), contact: buyer.contact.trim() },
+            ...buyers.map((b) => ({ type: 'hirer', name: b.name.trim(), org: b.org.trim(), contact: b.contact.trim() })),
+            ...filledCreatives.map((c) => ({ type: 'creative', name: c.name.trim(), contact: c.contact.trim() })),
           ],
         }),
       });
@@ -3708,7 +3711,7 @@ function ActivatePage({ accent, setPage }) {
       if (!r.ok || j.error) throw new Error(j.error || `error ${r.status}`);
       setStage('done');
     } catch (ex) {
-      setErr(ex.message || 'activation failed');
+      setErr(ex.message || 'Activation failed.');
       setStage('error');
     }
   };
@@ -3721,9 +3724,9 @@ function ActivatePage({ accent, setPage }) {
     return (
       <div style={{ background: C.cream, minHeight: '100vh', padding: '80px 24px' }}>
         <div style={{ maxWidth: 560, margin: '0 auto', textAlign: 'center' }}>
-          <h1 style={{ fontFamily: GS, fontWeight: 700, fontSize: 32, letterSpacing: '-0.02em', marginBottom: 12 }}>activation link incomplete</h1>
+          <h1 style={{ fontFamily: GS, fontWeight: 700, fontSize: 32, letterSpacing: '-0.02em', marginBottom: 12 }}>Activation link incomplete</h1>
           <p style={{ fontFamily: GM, fontSize: 12, color: C.soft, lineHeight: 1.7 }}>
-            this link is missing the email + token parameters from your welcome message. open the email again and click the activation button.
+            This link is missing the details from your welcome email. Open the email again and click the activation button.
           </p>
         </div>
       </div>
@@ -3734,14 +3737,14 @@ function ActivatePage({ accent, setPage }) {
     return (
       <div style={{ background: C.cream, minHeight: '100vh', padding: '80px 24px' }}>
         <div style={{ maxWidth: 560, margin: '0 auto', textAlign: 'center' }}>
-          <p style={{ fontFamily: GM, fontSize: 10, letterSpacing: '0.18em', color: accent, marginBottom: 18, textTransform: 'uppercase' }}>activation complete</p>
+          <p style={{ fontFamily: GM, fontSize: 10, letterSpacing: '0.18em', color: accent, marginBottom: 18, textTransform: 'uppercase' }}>Activation complete</p>
           <h1 style={{ fontFamily: GS, fontWeight: 700, fontSize: 'clamp(36px,6vw,64px)', letterSpacing: '-0.03em', lineHeight: 1, marginBottom: 16 }}>
-            you're on the bench.
+            You're on the bench.
           </h1>
           <p style={{ fontFamily: GM, fontSize: 13, color: C.ink, lineHeight: 1.7, marginBottom: 28, maxWidth: '48ch', margin: '0 auto 28px' }}>
-            your row is live now. your three peer referrals just got an invite, and your buyer referral is in the queue. thanks for vouching.
+            Your row is live now. Your buyer referrals are in our outreach queue{filledCreatives.length ? ', and the creatives you named just got an invite' : ''}. Thanks for vouching.
           </p>
-          <a href="/" style={{ fontFamily: GM, fontSize: 11, letterSpacing: '0.08em', background: C.ink, color: C.cream, padding: '14px 22px', textDecoration: 'none' }}>back to colophon →</a>
+          <a href="/" style={{ fontFamily: GM, fontSize: 11, letterSpacing: '0.08em', background: C.ink, color: C.cream, padding: '14px 22px', textDecoration: 'none' }}>Back to Colophon →</a>
         </div>
       </div>
     );
@@ -3750,51 +3753,53 @@ function ActivatePage({ accent, setPage }) {
   return (
     <div style={{ background: C.cream, minHeight: '100vh', color: C.ink }}>
       <div style={{ maxWidth: 680, margin: '0 auto', padding: '60px 32px 80px' }}>
-        <p style={{ fontFamily: GM, fontSize: 10, letterSpacing: '0.18em', color: accent, marginBottom: 14, textTransform: 'uppercase' }}>one last step</p>
+        <p style={{ fontFamily: GM, fontSize: 10, letterSpacing: '0.18em', color: accent, marginBottom: 14, textTransform: 'uppercase' }}>One last step</p>
         <h1 style={{ fontFamily: GS, fontWeight: 700, fontSize: 'clamp(40px,6vw,68px)', letterSpacing: '-0.03em', lineHeight: 0.95, marginBottom: 14 }}>
-          activate your bench row.
+          Activate your bench row.
         </h1>
         <p style={{ fontFamily: GM, fontSize: 12, color: C.soft, lineHeight: 1.75, marginBottom: 32, maxWidth: '56ch' }}>
-          colophon grows by referral. to finalize your spot, name three creatives you'd vouch for and one buyer or brand who should know about us. all four are required — your row goes public the second you submit.
+          Colophon grows by referral. To finalize your spot, name two people who hire creatives and should know about us. You can also name up to three creatives you'd vouch for. Your row goes public the moment you submit.
         </p>
-        <p style={{ fontFamily: GM, fontSize: 11, color: C.soft, marginBottom: 24 }}>activating: <strong style={{ color: C.ink }}>{email}</strong></p>
+        <p style={{ fontFamily: GM, fontSize: 11, color: C.soft, marginBottom: 24 }}>Activating: <strong style={{ color: C.ink }}>{email}</strong></p>
 
         <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <h3 style={sH}>three creatives you'd vouch for</h3>
+          <h3 style={sH}>Two buyers <span style={{ fontFamily: GM, fontSize: 10, fontWeight: 400, color: accent, letterSpacing: '0.1em', textTransform: 'uppercase', marginLeft: 8 }}>Required</span></h3>
           <p style={{ fontFamily: GM, fontSize: 11, color: C.soft, lineHeight: 1.7, marginTop: -8, marginBottom: 8 }}>
-            people whose work you'd stake your reputation on. email or LinkedIn URL for contact. if they're emails, they get an invite right away.
+            Hiring managers, creative directors, founders or studios who bring in freelancers. We'll reach out directly.
           </p>
-          {creatives.map((c, i) => (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          {buyers.map((b, i) => (
+            <div key={'b' + i} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
               <div>
-                <label style={lS}>referral {i + 1} · name</label>
-                <input style={iS} value={c.name} onChange={(e) => setCreative(i, 'name', e.target.value)} placeholder="full name" required />
+                <label style={lS}>Buyer {i + 1} · Name</label>
+                <input style={iS} value={b.name} onChange={(e) => setBuyer(i, 'name', e.target.value)} placeholder="Full name" required />
               </div>
               <div>
-                <label style={lS}>referral {i + 1} · email or linkedin</label>
-                <input style={iS} value={c.contact} onChange={(e) => setCreative(i, 'contact', e.target.value)} placeholder="email or linkedin.com/in/…" required />
+                <label style={lS}>Company</label>
+                <input style={iS} value={b.org} onChange={(e) => setBuyer(i, 'org', e.target.value)} placeholder="Agency or brand" required />
+              </div>
+              <div>
+                <label style={lS}>Email</label>
+                <input type="email" style={iS} value={b.contact} onChange={(e) => setBuyer(i, 'contact', e.target.value)} placeholder="name@company.com" required />
               </div>
             </div>
           ))}
 
-          <h3 style={sH}>one buyer or brand</h3>
+          <h3 style={sH}>Up to three creatives <span style={{ fontFamily: GM, fontSize: 10, fontWeight: 400, color: C.soft, letterSpacing: '0.1em', textTransform: 'uppercase', marginLeft: 8 }}>Optional</span></h3>
           <p style={{ fontFamily: GM, fontSize: 11, color: C.soft, lineHeight: 1.7, marginTop: -8, marginBottom: 8 }}>
-            a hiring manager, founder, brand, or studio that should know about Colophon. we'll reach out directly.
+            People whose work you'd stake your reputation on. If you give an email, they get an invite right away.
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
-            <div>
-              <label style={lS}>their name</label>
-              <input style={iS} value={buyer.name} onChange={(e) => setBuyer({ ...buyer, name: e.target.value })} required />
+          {creatives.map((c, i) => (
+            <div key={'c' + i} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <div>
+                <label style={lS}>Creative {i + 1} · Name</label>
+                <input style={iS} value={c.name} onChange={(e) => setCreative(i, 'name', e.target.value)} placeholder="Full name" />
+              </div>
+              <div>
+                <label style={lS}>Email or LinkedIn</label>
+                <input style={iS} value={c.contact} onChange={(e) => setCreative(i, 'contact', e.target.value)} placeholder="Email or linkedin.com/in/…" />
+              </div>
             </div>
-            <div>
-              <label style={lS}>organisation</label>
-              <input style={iS} value={buyer.org} onChange={(e) => setBuyer({ ...buyer, org: e.target.value })} required />
-            </div>
-            <div>
-              <label style={lS}>email</label>
-              <input type="email" style={iS} value={buyer.contact} onChange={(e) => setBuyer({ ...buyer, contact: e.target.value })} required />
-            </div>
-          </div>
+          ))}
 
           {err && (
             <p style={{ fontFamily: GM, fontSize: 11, color: '#a83333', marginTop: 8 }}>{err}</p>
@@ -3802,10 +3807,10 @@ function ActivatePage({ accent, setPage }) {
 
           <button type="submit" disabled={!ready || stage === 'sending'}
             style={{ fontFamily: GM, fontSize: 11, letterSpacing: '0.09em', background: ready ? accent : C.rule, color: C.cream, border: 'none', padding: '15px 24px', cursor: ready ? 'pointer' : 'not-allowed', marginTop: 24 }}>
-            {stage === 'sending' ? 'activating…' : 'activate my row →'}
+            {stage === 'sending' ? 'Activating…' : 'Activate my row →'}
           </button>
           <p style={{ fontFamily: GM, fontSize: 10, color: C.soft, textAlign: 'center', lineHeight: 1.6, marginTop: 8 }}>
-            your three peer refs get an invite email immediately.<br />the buyer ref goes to our outreach queue.
+            Buyer referrals go to our outreach queue. Creatives with an email get an invite right away.
           </p>
         </form>
       </div>
@@ -7637,6 +7642,41 @@ function App() {
 ReactDOM.createRoot(document.getElementById('root')).render(
   <BenchProvider><App /></BenchProvider>
 );
+</script>
+<script>
+/* Typed placeholders. Every empty, unfocused input or textarea types its
+   placeholder in, then holds it with a blinking caret. React sets the
+   placeholder attribute only when its prop changes, so a real change is
+   picked up as a new source string. */
+(function () {
+  var state = new WeakMap();
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  function tick() {
+    var els = document.querySelectorAll('input[placeholder], textarea[placeholder]');
+    for (var k = 0; k < els.length; k++) {
+      var el = els[k];
+      var cur = el.getAttribute('placeholder') || '';
+      var s = state.get(el);
+      if (!s) { s = { full: cur, i: 0, t: 0, last: null }; state.set(el, s); }
+      else if (s.last !== null && cur !== s.last) { s.full = cur; s.i = 0; s.t = 0; }
+      if (!s.full) { s.last = cur; continue; }
+      if (document.activeElement === el || el.value) {
+        if (cur !== s.full) el.setAttribute('placeholder', s.full);
+        s.last = s.full; s.i = s.full.length; continue;
+      }
+      if (!el.offsetParent) { s.last = cur; continue; }
+      s.t++;
+      if (s.i < s.full.length) s.i++;
+      var done = s.i >= s.full.length;
+      var caret = done ? (Math.floor(s.t / 6) % 2 ? '\u00a0' : '|') : '|';
+      var next = s.full.slice(0, s.i) + caret;
+      if (next !== cur) el.setAttribute('placeholder', next);
+      s.last = next;
+    }
+  }
+  setInterval(tick, 80);
+})();
 </script>
 </body>
 </html>

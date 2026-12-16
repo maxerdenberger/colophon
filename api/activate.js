@@ -1,8 +1,8 @@
 // /api/activate
 //
 // Final gate. After approval, a creative gets the welcome email which
-// links to /activate?email=<base64>&token=<hmac>. They submit 3 peer
-// referrals + 1 buyer referral. This endpoint:
+// links to /activate?email=<base64>&token=<hmac>. They submit 2 buyer
+// referrals (required) + up to 3 creative referrals (optional). This endpoint:
 //   1. Validates the HMAC token (anti-tampering)
 //   2. Writes all 4 referrals to the Referrals tab
 //   3. Auto-fires invite emails to peer refs whose contact looks like email
@@ -16,8 +16,8 @@
 //     email:        'creative@example.com',     // their email (from approval)
 //     token:        'a1b2c3...',                // HMAC from welcome link
 //     refs: [
-//       { type: 'creative', name: '...', contact: '...' },   // ×3
-//       { type: 'hirer',    name: '...', org: '...', contact: '...' }  // ×1
+//       { type: 'creative', name: '...', contact: '...' },   // ×0-3
+//       { type: 'hirer',    name: '...', org: '...', contact: '...' }  // ×2
 //     ]
 //   }
 
@@ -61,15 +61,12 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'invalid token — link expired or tampered' });
   }
 
-  // Validate: must have at least 3 creative refs + 1 hirer ref, all with
-  // name + contact (and org for hirer).
+  // Validate: two buyer refs required (name + company + email), up to
+  // three creative refs optional (name + contact each).
   const creatives = refs.filter((r) => r && r.type === 'creative' && r.name && r.contact);
-  const hirers    = refs.filter((r) => r && r.type === 'hirer'    && r.name && r.contact && r.org);
-  if (creatives.length < 3) {
-    return res.status(400).json({ error: 'three creative referrals required (name + contact each)' });
-  }
-  if (hirers.length < 1) {
-    return res.status(400).json({ error: 'one buyer referral required (name + org + email)' });
+  const hirers    = refs.filter((r) => r && r.type === 'hirer'    && r.name && r.org && looksLikeEmail(r.contact));
+  if (hirers.length < 2) {
+    return res.status(400).json({ error: 'Two buyer referrals required (name, company and email each).' });
   }
 
   try {
@@ -87,7 +84,7 @@ export default async function handler(req, res) {
         notes:   'activation',
       });
     }
-    for (const h of hirers.slice(0, 1)) {
+    for (const h of hirers.slice(0, 2)) {
       entries.push({
         timestamp: ts,
         referrer: '',

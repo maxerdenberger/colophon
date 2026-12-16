@@ -75,7 +75,7 @@ export default async function handler(req, res) {
     ? `${SITE}/look?discipline=${encodeURIComponent(disciplineSlug(discipline))}`
     : `${SITE}/look`;
 
-  // Activation deep-link — the creative completes 3 peer refs + 1 buyer ref
+  // Activation deep-link — the creative names 2 buyers (required) + up to 3 creatives (optional)
   // here, which flips confirmed='yes' on their row and unlocks them on the
   // public bench. Required step for all new approvals (rows created before
   // the activation gate are grandfathered).
@@ -98,7 +98,7 @@ export default async function handler(req, res) {
     `———`,
     `ONE LAST STEP — ACTIVATION`,
     ``,
-    `The bench grows by referral. To finalize your spot, name three creatives you'd vouch for and one buyer/brand who should know about Colophon. This is the final gate before your row goes public.`,
+    `The bench grows by referral. To finalize your spot, name two people who hire creatives and should know about Colophon. You can also name up to three creatives you'd vouch for. This is the final step before your row goes public.`,
     ``,
     `Complete activation here:`,
     `${activateUrl}`,
@@ -166,9 +166,9 @@ export default async function handler(req, res) {
 
       <hr style="border:0;border-top:1px solid rgba(13,16,20,0.12);margin:32px 0;" />
 
-      <!-- Activation gate — 3 peer refs + 1 buyer ref. Required to publish their row to the public bench. -->
+      <!-- Activation gate: 2 buyer refs required, up to 3 creative refs optional. Required to publish their row to the public bench. -->
       <p style="font-size:11px;letter-spacing:0.18em;color:#FF5100;text-transform:uppercase;margin:0 0 8px;font-family:'IBM Plex Mono','Menlo',monospace;">one last step · activation</p>
-      <p style="margin:0 0 12px;">The bench grows by referral. To finalize your spot, name three creatives you'd vouch for and one buyer or brand that should know about Colophon. This is the final gate before your row goes public.</p>
+      <p style="margin:0 0 12px;">The bench grows by referral. To finalize your spot, name two people who hire creatives and should know about Colophon. You can also name up to three creatives you'd vouch for. This is the final step before your row goes public.</p>
       <p style="margin:0 0 28px;"><a href="${esc(activateUrl)}" style="display:inline-block;background:#FF5100;color:#f4ede2;padding:13px 20px;text-decoration:none;font-family:'IBM Plex Mono','Menlo',monospace;font-size:12px;letter-spacing:0.06em;border-radius:2px;">complete activation →</a></p>
 
       <hr style="border:0;border-top:1px solid rgba(13,16,20,0.12);margin:32px 0;" />
