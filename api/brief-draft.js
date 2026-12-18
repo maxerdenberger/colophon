@@ -61,7 +61,7 @@ export default async function handler(req, res) {
     try {
       const out = await askJSON({
         maxTokens: 1500,
-        system: 'You turn messy hiring asks into clean briefs for Colophon, a private bench of senior freelance creatives (creative directors, art directors, designers, copywriters, strategists, motion, producers). You are precise and never invent facts.',
+        system: 'You turn messy hiring asks into clean briefs for Colophon, a private bench of senior freelance creatives (creative directors, art directors, designers, copywriters, strategists, motion, experiential, producers). You are precise and never invent facts.',
         prompt:
 `Here is a raw ask, pasted as-is (it may be a LinkedIn post, an email thread or a DM):
 
@@ -74,7 +74,7 @@ Extract the brief. Rules:
   - No rates, budgets or media spend in the summary or mustHaves.
   - Plain language, no em dashes.
 - Only include facts stated or clearly implied. Use "" or [] when unknown. Do not guess budgets or dates.
-- disciplines: the roles needed, in Colophon's words (creative direction, art direction, design, brand identity, copywriting, strategy, motion, production, etc).
+- disciplines: the roles needed, in Colophon's words (creative direction, art direction, design, brand identity, copywriting, strategy, motion, experiential, production, etc).
 - redacted: the specific names or details you removed from the summary.
 - notes: short private notes for Max only, never shown to talent. Use it for doubts about the ask, e.g. "salaried role, may not be freelance", "recruiter outreach template, no real scope".
 - notABrief: true if the text is outreach, a template or anything without a real role and scope to send. Otherwise false.

@@ -49,6 +49,7 @@ export default async function handler(req, res) {
         linkedin:     r.linkedin,
         disciplines:  r.disciplines,
         otherDisc:    r.otherDisc,
+        categories:   r.categories,
         timezone:     r.timezone,
         availability: r.availability,
         hourlyRate:   r.hourlyRate,

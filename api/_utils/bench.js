@@ -21,6 +21,7 @@ function canonDisc(s) {
   s = (s || '').toLowerCase();
   if (s.includes('copy')) return 'copywriting';
   if (s.includes('brand strategy')) return 'brand strategy';
+  if (s.includes('experiential') || s.includes('environmental')) return 'experiential';
   if (s.includes('art')) return 'art direction';
   if (s.includes('leadership')) return 'design leadership';
   if (s.includes('design')) return 'design leadership';

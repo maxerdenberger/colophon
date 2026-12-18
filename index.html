@@ -336,6 +336,7 @@
     <li>design (brand, digital, product)</li>
     <li>design leadership</li>
     <li>brand strategy</li>
+    <li>experiential (activations, installations, environments)</li>
   </ul>
   <h2>Three ways in</h2>
   <ul>
@@ -619,6 +620,15 @@ const PHIL_POOLS = {
     'gregg toland','sven nykvist','roger deakins','vittorio storaro','emmanuel lubezki',
     'rachel morrison','reed morano','autumn durald','natasha braier','ellen kuras',
   ],
+  'experiential': [
+    // Installation artists, exhibition designers, architects of space.
+    'allan kaprow','christo','jeanne-claude','james turrell','robert irwin','walter de maria',
+    'nancy holt','robert smithson','gordon matta-clark','yayoi kusama','nam june paik',
+    'frederick kiesler','alexander girard','anish kapoor','ernesto neto','tomás saraceno',
+    'lina bo bardi','luis barragán','carlo scarpa','buckminster fuller','cedric price',
+    'maya lin','ruth asawa','yves klein','lygia clark','hélio oiticica','mona hatoum',
+    'rebecca horn','agnes denes','gego','dan flavin','bruce nauman',
+  ],
   'brand strategy': [
     // Distance runners — strategists of pace, patience, the long horizon.
     'steve prefontaine','roger bannister','emil zátopek','paavo nurmi','haile gebrselassie',
@@ -654,6 +664,7 @@ const PHIL_POOL_FALLBACK = {
   'ux / content design':['design leadership', 'art direction'],
   'motion design':      ['art direction', 'creative direction'],
   'brand strategy':     ['creative direction', 'copywriting'],
+  'experiential':       ['art direction', 'design leadership'],
 };
 
 // Flat union for any legacy consumer that still wants "any unused name" semantics.
@@ -695,6 +706,8 @@ function canonicalDiscipline(s) {
   if (d.includes('acd') || d.includes('associate creative director') ||
       d.includes('creative dir') || d.includes('creative director')) return 'creative direction';
   if (d.includes('copy') || d.includes('writer') || d.includes('writing'))   return 'copywriting';
+  if (d.includes('experiential') || d.includes('environmental design') ||
+      d.includes('immersive') || d.includes('installation'))                  return 'experiential';
   if (d.includes('design lead') || d.includes('leadership') ||
       d.includes('industrial design') || d.includes('product design') ||
       d.includes('spatial design') || d.includes('furniture'))               return 'design leadership';
@@ -1102,6 +1115,12 @@ function BenchProvider({ children }) {
       disciplines = [primary];
       if (secondary && secondary !== primary) disciplines.push(secondary);
     }
+    // Project categories: anyone who lists Experiential / Environmental
+    // as a strongest-expertise category also shows under the experiential
+    // filter. Added after the primary so code-names stay stable.
+    if (/experiential|environmental/i.test(String(r.categories || '')) && !disciplines.includes('experiential')) {
+      disciplines.push('experiential');
+    }
     const discipline = disciplines[0];
 
     // Pick code-name from the discipline-matched pool. Falls back through
@@ -1458,7 +1477,7 @@ const OPPS = [
 // Single source of truth for the apply form. The seven canonical
 // disciplines match the front-page filter (FILTER_GROUPS) exactly.
 // 'Strategy' was dropped — duplicates Brand Strategy on the canonicalizer.
-const DISCIPLINES = ['Art Direction', 'Creative Direction', 'Design Leadership', 'Copywriting', 'Brand Strategy', 'Motion Design', 'UX / Content Design', 'Other (specify below)'];
+const DISCIPLINES = ['Art Direction', 'Creative Direction', 'Design Leadership', 'Copywriting', 'Brand Strategy', 'Motion Design', 'UX / Content Design', 'Experiential', 'Other (specify below)'];
 // Experience labels — the regex in parseSheetCSV that derives `yoe` matches
 // all four (junior/mid → 2, senior → 6, lead/principal → 10, exec → 15).
 const EXP_LEVELS = [
@@ -1940,6 +1959,7 @@ const DISC_COLOR = {
   'brand strategy':      '#A8B8C8', // grey-blue
   'motion design':       '#B8A8D4', // soft lilac
   'ux / content design': '#C8B898', // warm taupe
+  'experiential':        '#9FC8D0', // pale aqua
 };
 const INK_72 = 'rgba(13,13,11,0.72)';
 const INK_55 = 'rgba(13,13,11,0.55)';
@@ -2861,6 +2881,7 @@ function PricingPage({ setPage, accent, isDrawer = false, onFiltersChange, seedF
       ['brand strategy',     'brand strategy'],
       ['motion design',      'motion design'],
       ['ux / content design','ux / content design'],
+      ['experiential',       'experiential'],
     ] },
     { key: 'avail', letter: 'B', label: 'availability', options: [
       ['available', 'available now'],
